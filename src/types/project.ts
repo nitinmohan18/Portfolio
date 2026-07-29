@@ -10,6 +10,13 @@ export interface GithubRepo {
   language: string | null;
   topics: string[];
   updated_at: string;
+  created_at?: string;
+  pushed_at?: string;
+  owner?: {
+    login: string;
+    avatar_url: string;
+    html_url: string;
+  };
   fork: boolean;
 }
 
