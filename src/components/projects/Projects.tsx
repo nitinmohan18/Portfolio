@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 export default function Projects() {
   return (
     <SectionWrapper id="projects">
-      <div className="flex flex-col items-center gap-16 w-full">
+      <div className="flex flex-col items-center gap-4 sm:gap-6 w-full">
 
         {/* Heading — centered */}
         <div className="flex flex-col items-center text-center gap-4 max-w-2xl mx-auto">

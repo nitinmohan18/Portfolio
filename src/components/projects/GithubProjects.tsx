@@ -105,7 +105,7 @@ function CylindricalCardItem({
         width: cardWidth,
         willChange: "transform, opacity, filter",
       }}
-      className="shrink-0 max-sm:w-[85vw] py-8 pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
+      className="shrink-0 max-sm:w-[92vw] py-6 pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       onPointerDown={onPointerDown}
@@ -149,14 +149,14 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
   }, []);
 
   const isMobile = containerWidth < 640;
-  const cardWidth = isMobile ? Math.min(460, containerWidth * 0.85) : 460;
-  const gap = 32;
+  const cardWidth = isMobile ? Math.min(420, containerWidth * 0.94) : 460;
+  const gap = isMobile ? 18 : 32;
   const cardStep = cardWidth + gap;
 
   // Duplicate cards 3x (12-15 items) for 360° continuous 3D cylinder density
   const displayCards = [...cards, ...cards, ...cards];
   const totalWidth = cards.length * cardStep;
-  const radius = Math.max(820, containerWidth * 1.02);
+  const radius = isMobile ? Math.max(520, containerWidth * 1.25) : Math.max(820, containerWidth * 1.02);
 
   const AUTO_SPEED = -1.22; // Ambient auto-scroll speed (20% faster: -1.22px per frame)
 
@@ -328,7 +328,7 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 1 }}
-      className="relative w-full h-[620px] max-sm:h-[580px] flex items-center justify-center overflow-visible select-none pointer-events-none"
+      className="relative w-full h-[500px] max-sm:h-[390px] max-sm:-mt-4 flex items-center justify-center overflow-visible select-none pointer-events-none"
       style={{
         perspective: "1400px",
         perspectiveOrigin: "50% 50%",
@@ -337,7 +337,7 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
     >
       {/* Dynamic Perspective 3D Carousel Stage */}
       <motion.div
-        className="relative w-full h-[520px] max-sm:h-[480px] flex items-center justify-center pointer-events-none"
+        className="relative w-full h-[480px] max-sm:h-[380px] flex items-center justify-center pointer-events-none"
         style={{ transformStyle: "preserve-3d", rotateX: rotateXSpring }}
       >
         <div
