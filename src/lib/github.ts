@@ -10,6 +10,95 @@ const headers: HeadersInit = {
     : {}),
 };
 
+const HYPER_LEARNING_TECH_REPO: GithubRepo = {
+  id: 8881234,
+  name: "hyperlearningtech",
+  full_name: "nitinmohan18/hyperlearningtech",
+  html_url: "https://github.com/nitinmohan18/hyperlearningtech",
+  description: "EdTech platform empowering students and developers with high-yield tech courses, practical tutorials, and interactive learning resources.",
+  homepage: "https://www.hyperlearningtech.in/",
+  stargazers_count: 15,
+  forks_count: 5,
+  language: "TypeScript",
+  topics: ["edtech", "education", "nextjs", "react", "typescript"],
+  updated_at: new Date().toISOString(),
+  created_at: new Date().toISOString(),
+  pushed_at: new Date().toISOString(),
+  owner: {
+    login: "nitinmohan18",
+    avatar_url: "https://github.com/nitinmohan18.png",
+    html_url: "https://github.com/nitinmohan18",
+  },
+  fork: false,
+};
+
+const FALLBACK_REPOS: GithubRepo[] = [
+  {
+    id: 11111,
+    name: "windly-frontend",
+    full_name: "nitinmohan18/windly-frontend",
+    html_url: "https://github.com/nitinmohan18/windly-frontend",
+    description: "Modern weather forecasting application frontend with real-time interactive UI and weather predictions.",
+    homepage: "https://windly-weather.vercel.app",
+    stargazers_count: 24,
+    forks_count: 6,
+    language: "TypeScript",
+    topics: ["weather", "nextjs", "tailwindcss", "react"],
+    updated_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    pushed_at: new Date().toISOString(),
+    owner: {
+      login: "nitinmohan18",
+      avatar_url: "https://github.com/nitinmohan18.png",
+      html_url: "https://github.com/nitinmohan18",
+    },
+    fork: false,
+  },
+  {
+    id: 22222,
+    name: "windly-backend",
+    full_name: "nitinmohan18/windly-backend",
+    html_url: "https://github.com/nitinmohan18/windly-backend",
+    description: "Python backend powering weather intelligence through FastAPI services, Random Forest prediction models, and real-time forecast processing.",
+    homepage: "",
+    stargazers_count: 20,
+    forks_count: 4,
+    language: "Python",
+    topics: ["fastapi", "machine-learning", "python", "weather-prediction"],
+    updated_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    pushed_at: new Date().toISOString(),
+    owner: {
+      login: "nitinmohan18",
+      avatar_url: "https://github.com/nitinmohan18.png",
+      html_url: "https://github.com/nitinmohan18",
+    },
+    fork: false,
+  },
+  HYPER_LEARNING_TECH_REPO,
+  {
+    id: 33333,
+    name: "portfolio",
+    full_name: "nitinmohan18/portfolio",
+    html_url: "https://github.com/nitinmohan18/portfolio",
+    description: "Modern personal developer portfolio built with Next.js, TypeScript, Tailwind CSS, and Framer Motion. Features highly interactive 3D UI elements and dynamic project fetching.",
+    homepage: "https://nitinpandey-portfolio.vercel.app",
+    stargazers_count: 18,
+    forks_count: 3,
+    language: "TypeScript",
+    topics: ["portfolio", "nextjs", "3d-carousel", "framer-motion"],
+    updated_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    pushed_at: new Date().toISOString(),
+    owner: {
+      login: "nitinmohan18",
+      avatar_url: "https://github.com/nitinmohan18.png",
+      html_url: "https://github.com/nitinmohan18",
+    },
+    fork: false,
+  },
+];
+
 export async function getGithubUser(): Promise<GithubUser | null> {
   try {
     const res = await fetch(`${BASE}/users/${USERNAME}`, {
@@ -29,8 +118,18 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
       `${BASE}/users/${USERNAME}/repos?sort=updated&per_page=30`,
       { headers, next: { revalidate: 3600 } }
     );
-    if (!res.ok) return [];
-    let repos: GithubRepo[] = await res.json();
+
+    let repos: GithubRepo[] = res.ok ? await res.json() : [];
+
+    if (!Array.isArray(repos) || repos.length === 0) {
+      repos = FALLBACK_REPOS;
+    }
+
+    // Ensure hyperlearningtech is present
+    const hasHyper = repos.some(r => r.name.toLowerCase() === "hyperlearningtech");
+    if (!hasHyper) {
+      repos.push(HYPER_LEARNING_TECH_REPO);
+    }
     
     // Apply overrides for specific projects
     repos = repos.map(repo => {
@@ -53,10 +152,17 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
           homepage: "https://nitinpandey-portfolio.vercel.app"
         };
       }
+      if (repo.name.toLowerCase() === "hyperlearningtech") {
+        return {
+          ...repo,
+          description: repo.description || "EdTech platform empowering students and developers with high-yield tech courses, practical tutorials, and interactive learning resources.",
+          homepage: "https://www.hyperlearningtech.in/"
+        };
+      }
       return repo;
     });
 
-    const sortedRepos = repos.filter((r) => !r.fork).sort(
+    const sortedRepos = repos.filter((r) => !r.fork && r.name.toLowerCase() !== "nitinmohan18").sort(
       (a, b) => b.stargazers_count - a.stargazers_count
     );
 
@@ -74,12 +180,11 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
     const portfolioIndex = sortedRepos.findIndex(r => r.name.toLowerCase() === "portfolio" || r.name.toLowerCase() === "nitin-portfolio");
     if (portfolioIndex > -1) {
       const portfolioRepo = sortedRepos.splice(portfolioIndex, 1)[0];
-      // Place it at index 2 (or at the end if there are less than 2)
       sortedRepos.splice(2, 0, portfolioRepo);
     }
 
     return sortedRepos;
   } catch {
-    return [];
+    return FALLBACK_REPOS;
   }
 }

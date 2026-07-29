@@ -30,7 +30,7 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const spotlight = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, rgba(${cat.rgb}, 0.15), transparent 80%)`;
+  const spotlight = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, rgba(${cat.rgb}, 0.06), transparent 80%)`;
 
   const handleMove = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
@@ -61,7 +61,6 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
         rotateY: isEven ? 30 : -30,
         scale: 0.65,
         z: -200,
-        filter: "blur(12px)",
       },
       show: {
         opacity: 1,
@@ -72,7 +71,6 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
         rotateY: 0,
         scale: 1,
         z: 0,
-        filter: "blur(0px)",
         transition: {
           duration: 1.4,
           ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
@@ -88,25 +86,25 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
       onMouseLeave={handleMouseLeave}
       onTouchStart={() => {}} 
       variants={cardVariants}
+      initial="show"
+      animate="show"
       whileHover={{ scale: 1.02, y: -5 }}
       whileTap={{ 
         scale: 0.98,
-        boxShadow: `0 0 40px rgba(${cat.rgb}, 0.5), inset 0 2px 2px rgba(255, 255, 255, 0.05), inset 0 -4px 12px rgba(0, 0, 0, 0.8)`
+        boxShadow: `0 0 20px rgba(${cat.rgb}, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.05), inset 0 -4px 12px rgba(0, 0, 0, 0.8)`
       }} 
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
       style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className={`group relative flex flex-col w-full max-sm:w-full max-sm:max-w-none rounded-[24px] overflow-hidden cursor-default ${
-        repo.name === "Portfolio" ? "md:translate-x-[318px]" : ""
-      }`}
+      className={`group relative flex flex-col w-full h-full max-sm:w-full max-sm:max-w-none rounded-[24px] cursor-default`}
     >
       {/* Card body - 3D Solid Matte Dark Finish */}
       <div
-        className="relative flex flex-col flex-1 rounded-[24px] border transition-all duration-500 group-hover:border-opacity-100 group-active:border-opacity-100 max-sm:!px-5 max-sm:!pt-5 max-sm:!pb-[40px]"
+        className="relative flex flex-col flex-1 rounded-[24px] border overflow-hidden transition-all duration-500 group-hover:border-opacity-100 group-active:border-opacity-100 max-sm:!px-5 max-sm:!pt-5 max-sm:!pb-[40px]"
         style={{
           padding: "clamp(1.5rem, 5vw, 3rem)",
           background: "linear-gradient(165deg, #131824 0%, #05070a 100%)", // Fully solid matte dark finish
-          borderColor: `rgba(${cat.rgb}, 0.25)`,
-          boxShadow: `inset 0 2px 2px rgba(255, 255, 255, 0.05), inset 0 -4px 12px rgba(0, 0, 0, 0.8), 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 40px rgba(${cat.rgb}, 0.1)`,
+          borderColor: `rgba(${cat.rgb}, 0.2)`,
+          boxShadow: `inset 0 2px 2px rgba(255, 255, 255, 0.05), inset 0 -4px 12px rgba(0, 0, 0, 0.8), 0 0 12px rgba(${cat.rgb}, 0.05)`,
         }}
       >
         {/* Spotlight overlay */}
@@ -117,14 +115,14 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
 
         {/* Top accent line */}
         <div
-          className="absolute top-0 left-0 right-0 h-[2px] rounded-t-[24px] transition-opacity duration-300 opacity-60 group-hover:opacity-100 group-active:opacity-100"
+          className="absolute top-0 left-0 right-0 h-[2px] rounded-t-[24px] transition-opacity duration-300 opacity-40 group-hover:opacity-80 group-active:opacity-80"
           style={{ background: `linear-gradient(90deg, ${cat.color}, transparent)` }}
         />
 
         {/* Corner glow */}
         <div
           className="absolute bottom-0 right-0 w-32 h-32 rounded-full pointer-events-none opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity duration-500"
-          style={{ background: cat.color, filter: "blur(60px)", opacity: 0.08 }}
+          style={{ background: cat.color, filter: "blur(60px)", opacity: 0.03 }}
         />
 
         {/* Header row */}
@@ -134,22 +132,22 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
             <div
               className="w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0 border relative z-10 transition-transform duration-300 hover:scale-105"
               style={{
-                background: `rgba(${cat.rgb}, 0.05)`,
-                borderColor: `rgba(${cat.rgb}, 0.4)`,
-                boxShadow: `inset 0 0 20px rgba(${cat.rgb}, 0.2), 0 0 15px rgba(${cat.rgb}, 0.2)`
+                background: `rgba(${cat.rgb}, 0.04)`,
+                borderColor: `rgba(${cat.rgb}, 0.25)`,
+                boxShadow: `inset 0 0 8px rgba(${cat.rgb}, 0.08), 0 0 6px rgba(${cat.rgb}, 0.08)`
               }}
             >
-              <Github size={22} color={cat.color} style={{ filter: `drop-shadow(0 0 8px ${cat.color})` }} />
+              <Github size={22} color={cat.color} style={{ filter: `drop-shadow(0 0 3px ${cat.color})` }} />
             </div>
 
             {/* Category Text */}
             <div
               className="font-mono text-[13px] max-sm:text-[11px] font-bold tracking-[2px] max-sm:tracking-[1px] uppercase flex items-center gap-2"
-              style={{ color: cat.color, textShadow: `0 0 10px rgba(${cat.rgb}, 0.5)` }}
+              style={{ color: cat.color, textShadow: `0 0 4px rgba(${cat.rgb}, 0.2)` }}
             >
               <div 
                 className="w-1.5 h-1.5 rounded-full" 
-                style={{ background: cat.color, boxShadow: `0 0 10px ${cat.color}` }} 
+                style={{ background: cat.color, boxShadow: `0 0 4px ${cat.color}` }} 
               />
               {cat.label}
             </div>
@@ -160,13 +158,13 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
             <div
               className="flex items-center gap-2 px-4 py-1.5 rounded-full border text-[11px] font-mono font-bold tracking-wider relative z-10"
               style={{
-                borderColor: `rgba(${cat.rgb}, 0.4)`,
+                borderColor: `rgba(${cat.rgb}, 0.3)`,
                 color: cat.color,
-                background: `rgba(${cat.rgb}, 0.05)`,
-                boxShadow: `0 0 15px rgba(${cat.rgb}, 0.15)`
+                background: `rgba(${cat.rgb}, 0.04)`,
+                boxShadow: `0 0 8px rgba(${cat.rgb}, 0.08)`
               }}
             >
-              <div className="w-1.5 h-1.5 rounded-full" style={{ background: cat.color, boxShadow: `0 0 8px ${cat.color}` }} />
+              <div className="w-1.5 h-1.5 rounded-full" style={{ background: cat.color, boxShadow: `0 0 4px ${cat.color}` }} />
               LIVE DEMO
             </div>
           )}
@@ -192,7 +190,7 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
 
         {/* Premium 3D Tags */}
         {(repo.language || repo.topics?.length) && (
-          <div className="flex flex-wrap gap-2.5 mb-8 relative z-10" style={{ transform: "translateZ(15px) translateY(10px)" }}>
+          <div className="flex flex-wrap gap-2.5 mb-6 relative z-10" style={{ transform: "translateZ(15px)" }}>
             {/* Primary Language Badge */}
             {repo.language && (
               <motion.span
@@ -274,8 +272,8 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
 
         {/* Stats Row */}
         <div
-          className="flex items-center gap-6 pt-5 mb-8 text-[14px] font-mono relative z-10"
-          style={{ color: "rgba(150,165,185,0.6)", transform: "translateZ(15px) translateY(16px)", borderTop: "1px solid rgba(255,255,255,0.06)" }}
+          className="flex items-center gap-6 pt-4 mb-6 text-[14px] font-mono relative z-10"
+          style={{ color: "rgba(150,165,185,0.6)", transform: "translateZ(15px)", borderTop: "1px solid rgba(255,255,255,0.06)" }}
         >
           <span className="flex items-center gap-2">
             <Star size={16} /> {repo.stargazers_count}
@@ -287,11 +285,8 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
 
         {/* Action Buttons */}
         <div 
-          className={`flex gap-4 mt-auto relative z-10 ${
-            index === 0 ? 'max-sm:[--y-offset:18px] sm:[--y-offset:26px]' : 
-            index === 1 ? 'max-sm:[--y-offset:16px] sm:[--y-offset:36px]' : ''
-          }`} 
-          style={{ transform: `translateZ(30px) translateY(${index <= 1 ? 'var(--y-offset, 16px)' : '16px'})` }}
+          className="flex gap-4 mt-auto relative z-10" 
+          style={{ transform: "translateZ(30px)" }}
         >
           <motion.a
             whileHover={{ y: -3, scale: 1.02, boxShadow: "inset 0 1px 2px rgba(255,255,255,0.15), inset 0 -2px 6px rgba(0,0,0,0.8), 0 10px 20px -5px rgba(0,0,0,0.8)" }}
