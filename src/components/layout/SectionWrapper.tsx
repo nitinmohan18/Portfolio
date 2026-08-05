@@ -23,7 +23,7 @@ export default function SectionWrapper({
     <section
       id={id}
       className={cn(
-        "relative overflow-hidden isolate py-[100px] md:py-[140px] bg-transparent",
+        "relative overflow-hidden isolate py-[100px] max-sm:py-[50px] md:py-[140px] bg-transparent",
         fullHeight && "min-h-screen",
         className
       )}

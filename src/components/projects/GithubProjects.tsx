@@ -105,7 +105,7 @@ function CylindricalCardItem({
         width: cardWidth,
         willChange: "transform, opacity, filter",
       }}
-      className="shrink-0 max-sm:w-[92vw] py-6 pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
+      className="shrink-0 max-sm:w-[92vw] py-6 max-sm:py-2 pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       onPointerDown={onPointerDown}
@@ -328,7 +328,7 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 1 }}
-      className="relative w-full h-[500px] max-sm:h-[390px] max-sm:-mt-4 flex items-center justify-center overflow-visible select-none pointer-events-none"
+      className="relative w-full h-[500px] max-sm:h-[340px] max-sm:-mt-6 flex items-center justify-center overflow-visible select-none pointer-events-none"
       style={{
         perspective: "1400px",
         perspectiveOrigin: "50% 50%",
@@ -337,7 +337,7 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
     >
       {/* Dynamic Perspective 3D Carousel Stage */}
       <motion.div
-        className="relative w-full h-[480px] max-sm:h-[380px] flex items-center justify-center pointer-events-none"
+        className="relative w-full h-[480px] max-sm:h-[330px] flex items-center justify-center pointer-events-none"
         style={{ transformStyle: "preserve-3d", rotateX: rotateXSpring }}
       >
         <div

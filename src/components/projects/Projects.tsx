@@ -7,10 +7,10 @@ import { motion } from "framer-motion";
 export default function Projects() {
   return (
     <SectionWrapper id="projects">
-      <div className="flex flex-col items-center gap-4 sm:gap-6 w-full">
+      <div className="flex flex-col items-center gap-4 max-sm:gap-1 sm:gap-6 w-full">
 
         {/* Heading — centered */}
-        <div className="flex flex-col items-center text-center gap-4 max-w-2xl mx-auto">
+        <div className="flex flex-col items-center text-center gap-4 max-sm:gap-2 max-w-2xl mx-auto">
           <motion.div
             initial={{ opacity: 0, x: -80 }}
             whileInView={{ opacity: 1, x: 0 }}
