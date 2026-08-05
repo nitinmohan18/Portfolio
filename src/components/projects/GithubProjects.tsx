@@ -37,6 +37,7 @@ function CylindricalCardItem({
   onPointerDown,
 }: CylindricalCardItemProps) {
   const baseX = index * cardStep;
+  const isMobile = containerWidth < 640;
 
   // GPU-accelerated 3D matrix transform for 60FPS compositor performance
   const transform = useTransform(xOffset, (latestX: number) => {
@@ -48,7 +49,9 @@ function CylindricalCardItem({
     const xPos = radius * Math.sin(theta) - cardWidth / 2;
     const zPos = radius * (Math.cos(theta) - 1);
     const rotY = -theta * (180 / Math.PI);
-    const sc = Math.max(0.68, 1 - Math.abs(Math.sin(theta)) * 0.32);
+    const sc = isMobile
+      ? Math.max(0.82, 1 - Math.abs(Math.sin(theta)) * 0.18)
+      : Math.max(0.68, 1 - Math.abs(Math.sin(theta)) * 0.32);
 
     return `translate3d(${xPos}px, -50%, ${zPos}px) rotateY(${rotY}deg) scale(${sc})`;
   });
@@ -149,14 +152,14 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
   }, []);
 
   const isMobile = containerWidth < 640;
-  const cardWidth = isMobile ? Math.min(420, containerWidth * 0.94) : 460;
-  const gap = isMobile ? 18 : 32;
+  const cardWidth = isMobile ? Math.min(containerWidth * 0.82, 360) : 460;
+  const gap = isMobile ? 14 : 32;
   const cardStep = cardWidth + gap;
 
   // Duplicate cards 3x (12-15 items) for 360° continuous 3D cylinder density
   const displayCards = [...cards, ...cards, ...cards];
   const totalWidth = cards.length * cardStep;
-  const radius = isMobile ? Math.max(520, containerWidth * 1.25) : Math.max(820, containerWidth * 1.02);
+  const radius = isMobile ? Math.max(320, containerWidth * 0.85) : Math.max(820, containerWidth * 1.02);
 
   const AUTO_SPEED = -1.22; // Ambient auto-scroll speed (20% faster: -1.22px per frame)
 
@@ -328,16 +331,16 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 1 }}
-      className="relative w-full h-[500px] max-sm:h-[340px] max-sm:-mt-6 flex items-center justify-center overflow-visible select-none pointer-events-none"
+      className="relative w-full h-[500px] max-sm:h-[360px] max-sm:-mt-4 flex items-center justify-center overflow-visible select-none pointer-events-none"
       style={{
-        perspective: "1400px",
+        perspective: isMobile ? "800px" : "1400px",
         perspectiveOrigin: "50% 50%",
         transformStyle: "preserve-3d",
       }}
     >
       {/* Dynamic Perspective 3D Carousel Stage */}
       <motion.div
-        className="relative w-full h-[480px] max-sm:h-[330px] flex items-center justify-center pointer-events-none"
+        className="relative w-full h-[480px] max-sm:h-[350px] flex items-center justify-center pointer-events-none"
         style={{ transformStyle: "preserve-3d", rotateX: rotateXSpring }}
       >
         <div
