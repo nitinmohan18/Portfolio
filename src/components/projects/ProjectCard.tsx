@@ -173,7 +173,7 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
         {/* Title */}
         <div style={{ transform: "translateZ(30px)" }}>
           <h3
-            className="text-[32px] sm:text-[40px] max-sm:text-[18px] font-bold text-white leading-[1.1] tracking-tight mb-6 max-sm:mb-2 break-words overflow-hidden"
+            className="text-[32px] sm:text-[40px] max-sm:text-[18px] font-bold text-white leading-[1.15] tracking-tight mb-6 max-sm:mb-2 truncate"
             style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.8))" }}
           >
             {repo.name.toLowerCase() === "windly-frontend" ? "Windly" : repo.name.replace(/-/g, " ")}
@@ -285,7 +285,7 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
 
         {/* Action Buttons */}
         <div 
-          className="flex gap-2.5 max-sm:gap-1.5 mt-auto relative z-10" 
+          className="flex gap-2.5 max-sm:gap-1.5 mt-auto relative z-10 w-full" 
           style={{ transform: "translateZ(30px)" }}
         >
           <motion.a
@@ -294,7 +294,7 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
             href={repo.html_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center gap-2 max-sm:gap-1 py-3.5 max-sm:py-2 px-3 max-sm:px-1.5 rounded-[12px] max-sm:rounded-[8px] text-[14px] max-sm:text-[10px] font-bold text-[rgba(255,255,255,0.9)] transition-colors duration-300 hover:text-white whitespace-nowrap"
+            className="flex-1 min-w-0 flex items-center justify-center gap-1.5 max-sm:gap-1 py-3.5 max-sm:py-2.5 px-3 max-sm:px-1.5 rounded-[12px] max-sm:rounded-[8px] text-[14px] max-sm:text-[10px] font-bold text-[rgba(255,255,255,0.9)] transition-colors duration-300 hover:text-white"
             style={{
               background: "linear-gradient(145deg, #1e2433, #0a0d14)",
               border: "1px solid rgba(255,255,255,0.08)",
@@ -302,7 +302,7 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
             }}
           >
             <Github className="w-4 h-4 max-sm:w-3 max-sm:h-3 shrink-0" />
-            <span>Source code</span>
+            <span className="truncate">Source code</span>
           </motion.a>
 
           {repo.homepage && (
@@ -310,7 +310,7 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
               href={repo.homepage}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 max-sm:gap-1 py-3.5 max-sm:py-2 px-3 max-sm:px-1.5 rounded-[12px] max-sm:rounded-[8px] text-[14px] max-sm:text-[10px] font-bold text-white transition-all duration-300 hover:opacity-90 hover:scale-[1.02] whitespace-nowrap"
+              className="flex-1 min-w-0 flex items-center justify-center gap-1.5 max-sm:gap-1 py-3.5 max-sm:py-2.5 px-3 max-sm:px-1.5 rounded-[12px] max-sm:rounded-[8px] text-[14px] max-sm:text-[10px] font-bold text-white transition-all duration-300 hover:opacity-90 hover:scale-[1.02]"
               style={{
                 background: `linear-gradient(180deg, rgba(${cat.rgb}, 0.25) 0%, rgba(${cat.rgb}, 0.05) 100%)`,
                 border: `1px solid rgba(${cat.rgb}, 0.4)`,
@@ -319,7 +319,7 @@ export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: 
               }}
             >
               <ExternalLink className="w-4 h-4 max-sm:w-3 max-sm:h-3 shrink-0" />
-              <span>Live demo</span>
+              <span className="truncate">Live demo</span>
             </a>
           )}
         </div>
