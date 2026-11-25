@@ -12,13 +12,13 @@ const headers: HeadersInit = {
 
 const HYPER_LEARNING_TECH_REPO: GithubRepo = {
   id: 8881234,
-  name: "hyperlearningtech",
-  full_name: "nitinmohan18/hyperlearningtech",
-  html_url: "https://github.com/nitinmohan18/hyperlearningtech",
-  description: "EdTech platform empowering students and developers with high-yield tech courses, practical tutorials, and interactive learning resources.",
+  name: "HyperLearningTech",
+  full_name: "nitinmohan18/HyperLearningTech",
+  html_url: "https://github.com/nitinmohan18/HyperLearningTech",
+  description: "Hyper Learning helps students master their syllabus through AI-powered notes, mapped previous year questions, instant solutions, and interactive topic-wise learning experiences.",
   homepage: "https://www.hyperlearningtech.in/",
-  stargazers_count: 15,
-  forks_count: 5,
+  stargazers_count: 2,
+  forks_count: 0,
   language: "TypeScript",
   topics: ["edtech", "education", "nextjs", "react", "typescript"],
   updated_at: new Date().toISOString(),
@@ -155,14 +155,14 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
       if (repo.name.toLowerCase() === "hyperlearningtech") {
         return {
           ...repo,
-          description: repo.description || "EdTech platform empowering students and developers with high-yield tech courses, practical tutorials, and interactive learning resources.",
-          homepage: "https://www.hyperlearningtech.in/"
+          description: repo.description || "Hyper Learning helps students master their syllabus through AI-powered notes, mapped previous year questions, instant solutions, and interactive topic-wise learning experiences.",
+          homepage: repo.homepage || "https://www.hyperlearningtech.in/"
         };
       }
       return repo;
     });
 
-    const sortedRepos = repos.filter((r) => !r.fork && r.name.toLowerCase() !== "nitinmohan18").sort(
+    const sortedRepos = repos.filter((r) => (!r.fork || r.name.toLowerCase() === "hyperlearningtech") && r.name.toLowerCase() !== "nitinmohan18").sort(
       (a, b) => b.stargazers_count - a.stargazers_count
     );
 
