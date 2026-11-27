@@ -1,8 +1,8 @@
 "use client";
 
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { Mail, MapPin, FileText, Check, ArrowRight } from "lucide-react";
 import SectionWrapper from "@/components/layout/SectionWrapper";
 import ContactForm from "./ContactForm";
@@ -181,7 +181,7 @@ interface InfoCardProps {
   index: number;
 }
 
-function InfoCard({ icon: Icon, label, value, subText, href, iconColorClass = "text-cyan-400 group-hover:text-cyan-300", index }: InfoCardProps) {
+function InfoCard({ icon: Icon, label, value, subText, href, iconColorClass = "text-cyan-400 group-hover:text-cyan-300", index, isInView, shouldReduceMotion }: InfoCardProps & { isInView: boolean; shouldReduceMotion: boolean }) {
   const [copied, setCopied] = useState(false);
   const isPurple = iconColorClass.includes("purple");
 
@@ -305,27 +305,13 @@ function InfoCard({ icon: Icon, label, value, subText, href, iconColorClass = "t
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: -50, rotateY: 90, filter: "blur(10px)" }}
-      whileInView={{ 
-        opacity: 1, 
-        x: 0,
-        rotateY: 0,
-        filter: "blur(0px)",
-        boxShadow: [
-          "0 0 0px rgba(0,0,0,0)", 
-          isPurple ? "0 0 40px rgba(168,85,247,0.5)" : "0 0 40px rgba(34,211,238,0.5)", 
-          "0 0 0px rgba(0,0,0,0)"
-        ]
-      }}
-      viewport={{ once: true, amount: 0.2 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, x: -16 }}
+      animate={isInView ? { opacity: 1, x: 0 } : undefined}
       transition={{
-        opacity: { delay: 0.4 + index * 0.15, duration: 0.6 },
-        x: { delay: 0.4 + index * 0.15, duration: 0.8, type: "spring", bounce: 0.4 },
-        rotateY: { delay: 0.4 + index * 0.15, duration: 0.8, type: "spring", bounce: 0.4 },
-        filter: { delay: 0.4 + index * 0.15, duration: 0.6 },
-        boxShadow: { delay: 0.4 + index * 0.15 + 0.4, duration: 1.2, ease: "easeOut" }
+        duration: 0.4,
+        delay: 0.16 + index * 0.08,
+        ease: [0.22, 1, 0.36, 1],
       }}
-      style={{ transformPerspective: 1000 }}
       className="rounded-2xl"
     >
       {href ? (
@@ -360,6 +346,10 @@ function InfoCard({ icon: Icon, label, value, subText, href, iconColorClass = "t
    ═══════════════════════════════════════════════ */
 export default function Contact() {
   const [isScrolledToEnd, setIsScrolledToEnd] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
+  const shouldReduceMotion = useReducedMotion();
+  const easeSmooth = [0.22, 1, 0.36, 1] as const;
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget;
@@ -381,73 +371,65 @@ export default function Contact() {
 
 
         {/* ── Two-Column Layout ── */}
-        <div className="relative z-10 grid gap-12 max-sm:gap-8 lg:grid-cols-[45fr_55fr] lg:gap-20 xl:gap-28 max-sm:!w-[96vw] max-sm:relative max-sm:left-1/2 max-sm:-translate-x-1/2">
+        <div ref={sectionRef} className="relative z-10 grid gap-12 max-sm:gap-8 lg:grid-cols-[45fr_55fr] lg:gap-20 xl:gap-28 max-sm:!w-[96vw] max-sm:relative max-sm:left-1/2 max-sm:-translate-x-1/2">
           {/* ═══ Left Column ═══ */}
           <div className="flex flex-col justify-center">
             {/* Section Label */}
-            <div className="-translate-x-4 -translate-y-6 max-sm:translate-x-0 max-sm:translate-y-0 md:-translate-x-[60px] md:-translate-y-[100px]" style={{ perspective: 800 }}>
+            <div className="-translate-x-4 -translate-y-6 max-sm:translate-x-0 max-sm:translate-y-0 md:-translate-x-[60px] md:-translate-y-[100px]">
               <motion.div 
-                initial={{ opacity: 0, z: -100, rotateX: 45, filter: "blur(10px)" }}
-                whileInView={{ opacity: 1, z: 0, rotateX: 0, filter: "blur(0px)" }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 1, delay: 0.1, type: "spring", bounce: 0.5 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
+                animate={isInView ? { opacity: 1, y: 0 } : undefined}
+                transition={{ duration: 0.4, ease: easeSmooth }}
                 className="relative mb-3 max-sm:!mb-[20px] flex items-center gap-4 origin-bottom"
               >
                 {/* Left Line & Dot */}
                 <div className="flex items-center gap-2 shrink-0">
                   <motion.div 
-                    initial={{ scaleX: 0, opacity: 0 }}
-                    whileInView={{ scaleX: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.8, delay: 0.3, type: "spring", bounce: 0.6 }}
-                    className="h-[1px] w-6 sm:w-8 bg-gradient-to-r from-transparent via-cyan-400/40 to-cyan-400/80 rounded-full shadow-[0_0_8px_rgba(34,211,238,0.6)] origin-right" 
+                    initial={shouldReduceMotion ? false : { scaleX: 0, opacity: 0 }}
+                    animate={isInView ? { scaleX: 1, opacity: 1 } : undefined}
+                    transition={{ duration: 0.45, delay: 0.08, ease: easeSmooth }}
+                    className="h-[1px] w-6 sm:w-8 bg-gradient-to-r from-transparent via-cyan-400/40 to-cyan-400/80 rounded-full origin-right" 
                   />
                   <span className="relative flex h-1.5 w-1.5 shrink-0">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-40" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_4px_rgba(34,211,238,0.5)]" />
                   </span>
                 </div>
                 
                 {/* Text */}
-                <span className="shrink-0 font-mono text-[15px] font-bold uppercase tracking-[0.25em] text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.45)]">
+                <span className="shrink-0 font-mono text-[15px] font-bold uppercase tracking-[0.25em] text-cyan-300">
                   GET IN TOUCH
                 </span>
                 {/* Right Dot & Line */}
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="relative flex h-1.5 w-1.5 shrink-0">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-40" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_4px_rgba(34,211,238,0.5)]" />
                   </span>
                   <motion.div 
-                    initial={{ scaleX: 0, opacity: 0 }}
-                    whileInView={{ scaleX: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.8, delay: 0.3, type: "spring", bounce: 0.6 }}
-                    className="h-[1px] w-6 sm:w-8 bg-gradient-to-l from-transparent via-cyan-400/40 to-cyan-400/80 rounded-full shadow-[0_0_8px_rgba(34,211,238,0.6)] origin-left" 
+                    initial={shouldReduceMotion ? false : { scaleX: 0, opacity: 0 }}
+                    animate={isInView ? { scaleX: 1, opacity: 1 } : undefined}
+                    transition={{ duration: 0.45, delay: 0.08, ease: easeSmooth }}
+                    className="h-[1px] w-6 sm:w-8 bg-gradient-to-l from-transparent via-cyan-400/40 to-cyan-400/80 rounded-full origin-left" 
                   />
                 </div>
               </motion.div>
             </div>
 
             {/* Main Heading */}
-            <div className="-translate-y-8 max-sm:translate-y-0 md:-translate-y-[76px]" style={{ perspective: 1200 }}>
+            <div className="-translate-y-8 max-sm:translate-y-0 md:-translate-y-[76px]">
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.7rem)] max-sm:!text-[1.6rem] font-extrabold leading-[1.15] tracking-tight text-white flex flex-col items-start">
                 <motion.span
-                  initial={{ opacity: 0, rotateX: 90, y: 40, filter: "blur(12px)", scale: 0.9 }}
-                  whileInView={{ opacity: 1, rotateX: 0, y: 0, filter: "blur(0px)", scale: 1 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 1.2, delay: 0.2, type: "spring", bounce: 0.4 }}
-                  className="origin-bottom"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : undefined}
+                  transition={{ duration: 0.42, delay: 0.06, ease: easeSmooth }}
                 >
                   Let&apos;s build something
                 </motion.span>
-                <div className="-translate-y-1 inline-block" style={{ perspective: 1200 }}>
+                <div className="-translate-y-1 inline-block">
                   <motion.span 
-                    initial={{ opacity: 0, rotateX: -90, y: -40, filter: "blur(12px) brightness(2) drop-shadow(0 0 20px rgba(168,85,247,0.8))", scale: 1.1 }}
-                    whileInView={{ opacity: 1, rotateX: 0, y: 0, filter: "blur(0px) brightness(1.2) drop-shadow(0 0 8px rgba(168,85,247,0.3))", scale: 1 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 1.2, delay: 0.3, type: "spring", bounce: 0.5 }}
-                    className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent pb-1 inline-block origin-top"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : undefined}
+                    transition={{ duration: 0.42, delay: 0.12, ease: easeSmooth }}
+                    className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent pb-1 inline-block"
                   >
                     great together.
                   </motion.span>
@@ -456,13 +438,12 @@ export default function Contact() {
             </div>
 
             {/* Supporting Text & Badges */}
-            <div className="mt-5 flex flex-col gap-5 -translate-y-6 max-sm:!mt-[22px] max-sm:gap-4 max-sm:translate-y-0 md:-translate-y-[60px]" style={{ perspective: 800 }}>
+            <div className="mt-5 flex flex-col gap-5 -translate-y-6 max-sm:!mt-[22px] max-sm:gap-4 max-sm:translate-y-0 md:-translate-y-[60px]">
               <motion.p 
-                initial={{ opacity: 0, z: -50, rotateX: -30, filter: "blur(8px)" }}
-                whileInView={{ opacity: 1, z: 0, rotateX: 0, filter: "blur(0px)" }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 1, delay: 0.4, type: "spring", bounce: 0.4 }}
-                className="max-w-lg text-[16px] max-sm:text-[14px] md:text-[18px] leading-[1.6] text-white/70 origin-top"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={isInView ? { opacity: 1, y: 0 } : undefined}
+                transition={{ duration: 0.4, delay: 0.16, ease: easeSmooth }}
+                className="max-w-lg text-[16px] max-sm:text-[14px] md:text-[18px] leading-[1.6] text-white/70"
               >
                 Open to internships, freelance projects, and full-time roles.
               </motion.p>
@@ -470,50 +451,34 @@ export default function Contact() {
               <div className="flex flex-wrap gap-4 mt-2 max-sm:gap-3 max-sm:mt-1">
                 {/* Full-Stack Developer Badge */}
                 <motion.div 
-                  initial={{ opacity: 0, scale: 0, rotateZ: -10, filter: "blur(10px)" }}
-                  whileInView={{ opacity: 1, scale: 1, rotateZ: 0, filter: "blur(0px)" }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.8, delay: 0.5, type: "spring", bounce: 0.6 }}
-                  className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-white/5 bg-[#030610] px-5 py-2.5 shadow-[0_8px_16px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(0,0,0,0.8),inset_0_0_15px_rgba(34,211,238,0.1)] transition-all duration-300 hover:border-cyan-400/30 hover:shadow-[0_8px_20px_rgba(34,211,238,0.2),inset_0_2px_4px_rgba(0,0,0,0.8),inset_0_0_20px_rgba(34,211,238,0.15)] cursor-default"
+                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+                  animate={isInView ? { opacity: 1, scale: 1 } : undefined}
+                  transition={{ duration: 0.35, delay: 0.2, ease: easeSmooth }}
+                  className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-white/5 bg-[#030610] px-5 py-2.5 shadow-[0_8px_16px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(0,0,0,0.8),inset_0_0_15px_rgba(34,211,238,0.1)] transition-[border-color,box-shadow] duration-300 hover:border-cyan-400/30 cursor-default"
                 >
-                  {/* Glass Reflection Highlight */}
                   <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-300/40 to-transparent opacity-80" />
-                  <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(255,255,255,0.05)_0%,transparent_100%)] pointer-events-none" />
-
-                  {/* Glowing dot */}
                   <span className="relative flex h-2 w-2 shrink-0 z-10">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,1)]" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.8)]" />
                   </span>
-                  <span className="relative z-10 font-mono text-[11px] font-bold tracking-[0.15em] text-cyan-300 uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                  <span className="relative z-10 font-mono text-[11px] font-bold tracking-[0.15em] text-cyan-300 uppercase">
                     Full-Stack Developer
                   </span>
-                  {/* Hover Sweep */}
-                  <div className="absolute inset-0 -translate-x-[150%] bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent transition-transform duration-700 group-hover:translate-x-[150%]" />
                 </motion.div>
 
                 {/* AI/ML Badge */}
                 <motion.div 
-                  initial={{ opacity: 0, scale: 0, rotateZ: 10, filter: "blur(10px)" }}
-                  whileInView={{ opacity: 1, scale: 1, rotateZ: 0, filter: "blur(0px)" }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.8, delay: 0.6, type: "spring", bounce: 0.6 }}
-                  className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-white/5 bg-[#030610] px-5 py-2.5 shadow-[0_8px_16px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(0,0,0,0.8),inset_0_0_15px_rgba(168,85,247,0.1)] transition-all duration-300 hover:border-purple-500/30 hover:shadow-[0_8px_20px_rgba(168,85,247,0.2),inset_0_2px_4px_rgba(0,0,0,0.8),inset_0_0_20px_rgba(168,85,247,0.15)] cursor-default"
+                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+                  animate={isInView ? { opacity: 1, scale: 1 } : undefined}
+                  transition={{ duration: 0.35, delay: 0.25, ease: easeSmooth }}
+                  className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-white/5 bg-[#030610] px-5 py-2.5 shadow-[0_8px_16px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(0,0,0,0.8),inset_0_0_15px_rgba(168,85,247,0.1)] transition-[border-color,box-shadow] duration-300 hover:border-purple-500/30 cursor-default"
                 >
-                  {/* Glass Reflection Highlight */}
                   <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-purple-400/40 to-transparent opacity-80" />
-                  <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(255,255,255,0.05)_0%,transparent_100%)] pointer-events-none" />
-
-                  {/* Glowing dot */}
                   <span className="relative flex h-2 w-2 shrink-0 z-10">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-purple-500 opacity-60" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,1)]" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-purple-500 shadow-[0_0_6px_rgba(168,85,247,0.8)]" />
                   </span>
-                  <span className="relative z-10 font-mono text-[11px] font-bold tracking-[0.15em] text-purple-300 uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                  <span className="relative z-10 font-mono text-[11px] font-bold tracking-[0.15em] text-purple-300 uppercase">
                     AI/ML
                   </span>
-                  {/* Hover Sweep */}
-                  <div className="absolute inset-0 -translate-x-[150%] bg-gradient-to-r from-transparent via-purple-500/10 to-transparent transition-transform duration-700 group-hover:translate-x-[150%]" />
                 </motion.div>
               </div>
             </div>
@@ -528,21 +493,21 @@ export default function Contact() {
                   top: "32px", 
                   bottom: "32px",
                   left: "31px", 
-                  background: "linear-gradient(180deg, rgba(34,211,238,0.1) 0%, rgba(168,85,247,0.1) 100%)",
-                  boxShadow: "0 0 15px rgba(34,211,238,0.3), inset 0 0 6px rgba(255,255,255,0.2)",
-                  backdropFilter: "blur(4px)"
+                  background: "linear-gradient(180deg, rgba(34,211,238,0.12) 0%, rgba(168,85,247,0.12) 100%)",
                 }}
               >
                 {/* Moving glowing core */}
-                <div
-                  className="absolute left-0 w-full"
-                  style={{ 
-                    height: "120px", 
-                    background: "linear-gradient(to bottom, transparent, rgba(255,255,255,1), rgba(34,211,238,1), rgba(168,85,247,1), transparent)",
-                    boxShadow: "0 0 20px 4px rgba(34,211,238,0.6)",
-                    animation: "contact-line-flow 3s linear infinite"
-                  }}
-                />
+                {!shouldReduceMotion && (
+                  <div
+                    className="absolute left-0 w-full"
+                    style={{ 
+                      height: "120px", 
+                      background: "linear-gradient(to bottom, transparent, rgba(255,255,255,0.9), rgba(34,211,238,0.9), rgba(168,85,247,0.9), transparent)",
+                      willChange: "transform",
+                      animation: "contact-line-flow 3.2s linear infinite"
+                    }}
+                  />
+                )}
               </div>
 
               {contactInfo.map((info, index) => (
@@ -555,6 +520,8 @@ export default function Contact() {
                   href={info.href}
                   iconColorClass={info.iconColorClass}
                   index={index}
+                  isInView={isInView}
+                  shouldReduceMotion={Boolean(shouldReduceMotion)}
                 />
               ))}
             </div>
@@ -562,11 +529,10 @@ export default function Contact() {
 
           {/* ═══ Right Column ═══ */}
           <motion.div
-            initial={{ opacity: 0, x: 100, rotateY: -30, rotateX: 10, scale: 0.85, filter: "blur(20px)" }}
-            whileInView={{ opacity: 1, x: 0, rotateY: 0, rotateX: 0, scale: 1, filter: "blur(0px)" }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 1.2, delay: 0.1, type: "spring", stiffness: 40, damping: 15 }}
-            style={{ marginTop: "-50px", transformPerspective: 1200 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.45, delay: 0.14, ease: easeSmooth }}
+            style={{ marginTop: "-50px" }}
             className="max-sm:!mt-0"
           >
             <ContactForm />
@@ -575,23 +541,22 @@ export default function Contact() {
 
         {/* ═══ Bottom Connection Bar ═══ */}
         <motion.div
-          initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          animate={isInView ? { opacity: 1, y: 0 } : undefined}
+          transition={{ duration: 0.45, delay: 0.2, ease: easeSmooth }}
           className="relative z-10 max-sm:!w-[96vw] max-sm:relative max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:mb-28"
           style={{ marginTop: "60px" }}
         >
-          {/* Outer subtle glow */}
-          <div className="absolute -inset-1 rounded-[32px] bg-gradient-to-r from-cyan-400/[0.08] via-blue-500/[0.06] to-purple-500/[0.08] blur-2xl opacity-80" />
-
-          <div className="group relative overflow-hidden rounded-[30px] border border-white/[0.1] bg-gradient-to-br from-[#0C1222] to-[#03050A] px-6 max-sm:px-0 py-8 max-sm:py-10 shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.15),inset_0_-1px_1px_rgba(0,0,0,0.8),inset_0_0_20px_rgba(34,211,238,0.03)] backdrop-blur-3xl sm:px-10 md:px-16 md:py-10 transition-all duration-500 hover:shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.25),inset_0_-1px_1px_rgba(0,0,0,0.8),inset_0_0_20px_rgba(34,211,238,0.15)] hover:border-cyan-400/30 active:shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.25),inset_0_-1px_1px_rgba(0,0,0,0.8),inset_0_0_20px_rgba(34,211,238,0.15)] active:border-cyan-400/30">
+          <div className="group relative overflow-visible rounded-[30px] border border-white/[0.1] bg-gradient-to-br from-[#0C1222]/95 to-[#03050A]/98 px-6 max-sm:px-0 py-8 max-sm:py-10 shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_1px_rgba(255,255,255,0.14),inset_0_-1px_1px_rgba(0,0,0,0.8)] md:backdrop-blur-md sm:px-10 md:px-16 md:py-10 transition-[border-color,box-shadow] duration-300 hover:border-cyan-400/30">
             
-            {/* Top accent line (Neon lip) */}
-            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-300 to-transparent opacity-30 shadow-[0_1px_8px_1px_rgba(34,211,238,0.5)] transition-opacity duration-500 group-hover:opacity-100 group-active:opacity-100" />
-            
-            {/* Ambient Gradient Glow */}
-            <div className="pointer-events-none absolute inset-0 opacity-10 bg-[radial-gradient(600px_circle_at_50%_-20%,rgba(34,211,238,0.3),transparent_70%)] transition-opacity duration-500 group-hover:opacity-30 group-active:opacity-30" />
+            {/* Clipped background effects wrapper so hover tooltips above SocialLinks are never cut off */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px]">
+              {/* Top accent line (Neon lip) */}
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-300 to-transparent opacity-30 shadow-[0_1px_8px_1px_rgba(34,211,238,0.5)] transition-opacity duration-500 group-hover:opacity-100 group-active:opacity-100" />
+              
+              {/* Ambient Gradient Glow */}
+              <div className="absolute inset-0 opacity-10 bg-[radial-gradient(600px_circle_at_50%_-20%,rgba(34,211,238,0.3),transparent_70%)] transition-opacity duration-500 group-hover:opacity-30 group-active:opacity-30" />
+            </div>
 
             {/* ── DESKTOP LAYOUT (Hidden on mobile) ── */}
             <div className="relative z-10 hidden max-sm:hidden lg:flex lg:flex-row lg:items-center lg:justify-between lg:gap-8">

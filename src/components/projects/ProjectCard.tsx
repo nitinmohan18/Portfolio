@@ -1,8 +1,8 @@
 "use client";
-import React, { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform, useMotionTemplate } from "framer-motion";
+import React from "react";
 import { ExternalLink, Star, GitFork } from "lucide-react";
 import { Github } from "@/components/ui/Icons";
+import RadialGlowButton from "@/components/ui/RadialGlowButton";
 import type { GithubRepo } from "@/types/project";
 
 const CATEGORY_MAP: Record<string, { label: string; color: string; rgb: string }> = {
@@ -17,313 +17,265 @@ function getCategory(lang: string | null) {
   return CATEGORY_MAP[key] ?? CATEGORY_MAP.default;
 }
 
-export default function ProjectCard({ repo, index }: { repo: GithubRepo; index: number }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { damping: 20, stiffness: 100 });
-  const sy = useSpring(y, { damping: 20, stiffness: 100 });
-  const rotateX = useTransform(sy, [-0.5, 0.5], [5.6, -5.6]);
-  const rotateY = useTransform(sx, [-0.5, 0.5], [-5.6, 5.6]);
+function getProjectBackground(repoName: string): string {
+  const name = repoName.toLowerCase();
+  if (name.includes("hackathon")) {
+    return "/images/projects/hackathon-bg.jpg";
+  }
+  if (name.includes("music")) {
+    return "/images/projects/music-player-bg.jpg";
+  }
+  if (name.includes("windly-backend")) {
+    return "/images/projects/windly-backend-bg.jpg";
+  }
+  if (name.includes("windly")) {
+    return "/images/projects/windly-bg.jpg";
+  }
+  if (name.includes("portfolio")) {
+    return "/images/hexagon-portrait.jpg";
+  }
+  if (name.includes("hyperlearning")) {
+    return "/images/projects/rgpv-logo.png";
+  }
+  return "/images/projects/default-bg.jpg";
+}
 
+export default function ProjectCard({ repo }: { repo: GithubRepo; index?: number }) {
   const cat = getCategory(repo.language);
-
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const spotlight = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, rgba(${cat.rgb}, 0.06), transparent 80%)`;
-
-  const handleMove = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const r = cardRef.current.getBoundingClientRect();
-    x.set((e.clientX - r.left - r.width / 2) / r.width);
-    y.set((e.clientY - r.top - r.height / 2) / r.height);
-    
-    mouseX.set(e.clientX - r.left);
-    mouseY.set(e.clientY - r.top);
-  }, [x, y, mouseX, mouseY]);
-
-  const handleMouseLeave = React.useCallback(() => {
-    x.set(0); 
-    y.set(0);
-  }, [x, y]);
-
-  const cardVariants = React.useMemo(() => {
-    const isEven = index % 2 === 0;
-    const startAngle = isEven ? -(25 + index * 1.5) : (25 + index * 1.5);
-    
-    return {
-      hidden: {
-        opacity: 0,
-        x: isEven ? 200 : -200,
-        y: 220,
-        rotateZ: startAngle,
-        rotateX: 50,
-        rotateY: isEven ? 30 : -30,
-        scale: 0.65,
-        z: -200,
-      },
-      show: {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        rotateZ: 0,
-        rotateX: 0,
-        rotateY: 0,
-        scale: 1,
-        z: 0,
-        transition: {
-          duration: 1.4,
-          ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
-        },
-      },
-    };
-  }, [index]);
+  const bgImage = getProjectBackground(repo.name);
+  const isPortfolio = repo.name.toLowerCase().includes("portfolio");
+  const isHyperLearning =
+    repo.name.toLowerCase().includes("hyperlearning") &&
+    !repo.name.toLowerCase().includes("hackathon");
 
   return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={handleMove}
-      onMouseLeave={handleMouseLeave}
-      onTouchStart={() => {}} 
-      variants={cardVariants}
-      initial="show"
-      animate="show"
-      whileHover={{ scale: 1.02, y: -5 }}
-      whileTap={{ 
-        scale: 0.98,
-        boxShadow: `0 0 20px rgba(${cat.rgb}, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.05), inset 0 -4px 12px rgba(0, 0, 0, 0.8)`
-      }} 
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className={`group relative flex flex-col w-full h-full max-sm:w-full max-sm:max-w-none rounded-[24px] cursor-default`}
+    <div
+      className="group relative flex flex-col w-full h-full max-sm:w-full max-sm:max-w-none rounded-[24px] cursor-default transition-transform duration-300 ease-out md:hover:-translate-y-1 active:scale-[0.99]"
     >
-      {/* Card body - 3D Solid Matte Dark Finish */}
+      {/* Card body - Matte Dark Finish */}
       <div
-        className="relative flex flex-col flex-1 rounded-[24px] border overflow-hidden transition-all duration-500 group-hover:border-opacity-100 group-active:border-opacity-100 max-sm:!px-3.5 max-sm:!pt-3.5 max-sm:!pb-4"
+        className="relative flex flex-col flex-1 rounded-[24px] max-sm:rounded-[20px] border overflow-hidden transition-[border-color] duration-300 group-hover:border-white/20 max-sm:!p-5"
         style={{
           padding: "clamp(1.25rem, 4vw, 3rem)",
-          background: "linear-gradient(165deg, #131824 0%, #05070a 100%)", // Fully solid matte dark finish
-          borderColor: `rgba(${cat.rgb}, 0.2)`,
-          boxShadow: `inset 0 2px 2px rgba(255, 255, 255, 0.05), inset 0 -4px 12px rgba(0, 0, 0, 0.8), 0 0 12px rgba(${cat.rgb}, 0.05)`,
+          background: "linear-gradient(165deg, #131824 0%, #05070a 100%)",
+          borderColor: "rgba(255, 255, 255, 0.1)",
+          boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 28px -8px rgba(0, 0, 0, 0.75)",
         }}
       >
-        {/* Spotlight overlay */}
-        <motion.div
-          className="pointer-events-none absolute inset-0 rounded-[24px] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-active:opacity-100 z-0"
-          style={{ background: spotlight }}
-        />
-
-        {/* Top accent line */}
-        <div
-          className="absolute top-0 left-0 right-0 h-[2px] rounded-t-[24px] transition-opacity duration-300 opacity-40 group-hover:opacity-80 group-active:opacity-80"
-          style={{ background: `linear-gradient(90deg, ${cat.color}, transparent)` }}
-        />
-
-        {/* Corner glow */}
-        <div
-          className="absolute bottom-0 right-0 w-32 h-32 rounded-full pointer-events-none opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity duration-500"
-          style={{ background: cat.color, filter: "blur(60px)", opacity: 0.03 }}
-        />
-
-        {/* Header row */}
-        <div className="flex items-center justify-between mb-8 max-sm:mb-3 max-sm:gap-1.5" style={{ transform: "translateZ(20px)" }}>
-          <div className="flex items-center gap-3 max-sm:gap-1.5 min-w-0">
-            {/* Github Logo Box */}
-            <div
-              className="w-12 h-12 max-sm:w-8 max-sm:h-8 rounded-[14px] max-sm:rounded-[8px] flex items-center justify-center shrink-0 border relative z-10 transition-transform duration-300 hover:scale-105"
-              style={{
-                background: `rgba(${cat.rgb}, 0.04)`,
-                borderColor: `rgba(${cat.rgb}, 0.25)`,
-                boxShadow: `inset 0 0 8px rgba(${cat.rgb}, 0.08), 0 0 6px rgba(${cat.rgb}, 0.08)`
-              }}
-            >
-              <Github className="w-5 h-5 max-sm:w-3.5 max-sm:h-3.5" color={cat.color} style={{ filter: `drop-shadow(0 0 3px ${cat.color})` }} />
-            </div>
-
-            {/* Category Text */}
-            <div
-              className="font-mono text-[13px] max-sm:text-[9px] max-sm:tracking-[0.3px] font-bold tracking-[2px] uppercase flex items-center gap-1.5 max-sm:gap-1 shrink min-w-0"
-              style={{ color: cat.color, textShadow: `0 0 4px rgba(${cat.rgb}, 0.2)` }}
-            >
-              <div 
-                className="w-1.5 h-1.5 max-sm:w-1 max-sm:h-1 rounded-full shrink-0" 
-                style={{ background: cat.color, boxShadow: `0 0 4px ${cat.color}` }} 
+        {/* Background image + crisp readability scrim */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px] z-0">
+          {isPortfolio ? (
+            <>
+              <img
+                src={bgImage}
+                alt=""
+                aria-hidden="true"
+                decoding="sync"
+                className="absolute right-[-6%] top-[-4%] h-[112%] w-[72%] object-cover object-[center_18%] opacity-[0.82] group-hover:opacity-[0.94] group-hover:scale-[1.03] transition-[opacity,transform] duration-500 ease-out"
               />
-              <span className="truncate">{cat.label}</span>
-            </div>
-          </div>
-
-          {/* Right side LIVE DEMO badge (only if homepage exists) */}
-          {repo.homepage && (
-            <div
-              className="flex items-center gap-1 px-2.5 max-sm:px-2 py-1.5 max-sm:py-0.5 rounded-full border text-[11px] max-sm:text-[8px] font-mono font-bold tracking-wider max-sm:tracking-wide relative z-10 shrink-0 whitespace-nowrap"
-              style={{
-                borderColor: `rgba(${cat.rgb}, 0.3)`,
-                color: cat.color,
-                background: `rgba(${cat.rgb}, 0.04)`,
-                boxShadow: `0 0 8px rgba(${cat.rgb}, 0.08)`
-              }}
-            >
-              <div className="w-1.5 h-1.5 max-sm:w-1 max-sm:h-1 rounded-full shrink-0" style={{ background: cat.color, boxShadow: `0 0 4px ${cat.color}` }} />
-              LIVE DEMO
-            </div>
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(95deg, rgba(6, 9, 17, 0.96) 0%, rgba(6, 9, 17, 0.78) 42%, rgba(5, 8, 15, 0.25) 75%, rgba(5, 8, 15, 0.45) 100%), linear-gradient(180deg, rgba(6, 9, 17, 0.2) 0%, rgba(4, 6, 12, 0.78) 100%)",
+                }}
+              />
+            </>
+          ) : isHyperLearning ? (
+            <>
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(circle at 78% 50%, rgba(52, 211, 153, 0.14) 0%, rgba(239, 68, 68, 0.08) 42%, transparent 72%)",
+                }}
+              />
+              <img
+                src={bgImage}
+                alt=""
+                aria-hidden="true"
+                decoding="sync"
+                className="absolute right-[-6%] top-1/2 -translate-y-1/2 h-[106%] w-auto object-contain opacity-[0.28] group-hover:opacity-[0.4] group-hover:scale-[1.03] transition-[opacity,transform] duration-500 ease-out"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(95deg, rgba(6, 9, 17, 0.95) 0%, rgba(6, 9, 17, 0.74) 44%, rgba(5, 8, 15, 0.18) 78%, rgba(5, 8, 15, 0.35) 100%)",
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <img
+                src={bgImage}
+                alt=""
+                aria-hidden="true"
+                decoding="sync"
+                className="w-full h-full object-cover opacity-[0.68] group-hover:opacity-[0.82] group-hover:scale-[1.02] transition-[opacity,transform] duration-500 ease-out"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(6, 9, 17, 0.28) 0%, rgba(5, 8, 15, 0.56) 48%, rgba(4, 6, 12, 0.86) 100%)",
+                }}
+              />
+            </>
           )}
         </div>
 
-        {/* Title */}
-        <div style={{ transform: "translateZ(30px)" }}>
-          <h3
-            className="text-[32px] sm:text-[40px] max-sm:text-[18px] font-bold text-white leading-[1.15] tracking-tight mb-6 max-sm:mb-2 truncate"
-            style={{ filter: "drop-shadow(0 2px 10px rgba(0,0,0,0.8))" }}
+        {/* Top accent line */}
+        <div
+          className="absolute top-0 left-0 right-0 h-[1.5px] rounded-t-[24px] opacity-40"
+          style={{ background: `linear-gradient(90deg, ${cat.color}, transparent)` }}
+        />
+
+        {/* Header row */}
+        <div
+          className="flex items-center gap-2.5 max-sm:gap-2 min-w-0 relative z-10"
+          style={{ marginBottom: "14px" }}
+        >
+          <Github
+            className="w-4 h-4 max-sm:w-3.5 max-sm:h-3.5 shrink-0"
+            color={cat.color}
+          />
+
+          <span className="h-3 w-px bg-white/20 shrink-0" aria-hidden="true" />
+
+          <span
+            className="font-mono text-[11px] max-sm:text-[10px] font-semibold tracking-[0.18em] max-sm:tracking-[0.12em] uppercase truncate"
+            style={{ color: cat.color, textShadow: "0 1px 6px rgba(0,0,0,0.9)" }}
           >
-            {repo.name.toLowerCase() === "windly-frontend" ? "Windly" : repo.name.replace(/-/g, " ")}
+            {cat.label}
+          </span>
+        </div>
+
+        {/* Title */}
+        <div className="relative z-10">
+          <h3
+            className="text-[32px] sm:text-[40px] max-sm:text-[22px] font-bold text-white leading-[1.15] tracking-tight truncate"
+            style={{ marginBottom: "10px", textShadow: "0 2px 12px rgba(0,0,0,0.9)" }}
+          >
+            {repo.name.toLowerCase() === "windly-frontend"
+              ? "Windly"
+              : repo.name.toLowerCase().includes("hackathon")
+                ? "Hackathon"
+                : repo.name.replace(/-/g, " ")}
           </h3>
         </div>
 
         {/* Description */}
         <p
-          className="text-[17px] max-sm:text-[12px] leading-[1.6] max-sm:leading-[1.35] mb-6 max-sm:mb-2 relative z-10 line-clamp-3"
-          style={{ color: "rgba(180, 195, 220, 0.8)", transform: "translateZ(15px)" }}
+          className="text-[17px] max-sm:text-[13px] leading-[1.6] max-sm:leading-[1.48] relative z-10 line-clamp-3"
+          style={{
+            color: "rgba(226, 234, 248, 0.94)",
+            textShadow: "0 1px 8px rgba(0, 0, 0, 0.9)",
+            marginBottom: "12px",
+          }}
         >
           {repo.description ?? "No description provided."}
         </p>
 
-        {/* Premium 3D Tags */}
-        {(repo.language || repo.topics?.length) && (
-          <div className="flex flex-wrap gap-2.5 max-sm:gap-1 mb-6 max-sm:mb-2 relative z-10" style={{ transform: "translateZ(15px)" }}>
-            {/* Primary Language Badge */}
-            {repo.language && (
-              <motion.span
-                whileHover={{ y: -2, scale: 1.05, boxShadow: `inset 0 1px 2px rgba(255,255,255,0.2), inset 0 -2px 6px rgba(0,0,0,0.8), 0 8px 20px -4px rgba(${cat.rgb}, 0.5)` }}
-                className="px-3.5 max-sm:px-2.5 py-1.5 max-sm:py-1 rounded-[8px] text-[12px] max-sm:text-[10px] font-bold border cursor-default transition-all duration-300 tracking-wide"
-                style={{
-                  background: `linear-gradient(145deg, rgba(16, 22, 38, 0.7), rgba(8, 10, 16, 0.95))`,
-                  borderColor: `rgba(${cat.rgb}, 0.35)`,
-                  color: cat.color,
-                  boxShadow: "inset 0 1px 1px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.3)"
-                }}
+        {/* Unified Metadata Row: Tech Stack (left) + Repo Stats (right) */}
+        {(() => {
+          const labelMap: Record<string, string> = {
+            nextjs: "Next.js",
+            react: "React",
+            tailwindcss: "Tailwind",
+            "framer-motion": "Motion",
+            typescript: "TypeScript",
+            javascript: "JavaScript",
+            python: "Python",
+            fastapi: "FastAPI",
+          };
+          const seen = new Set<string>();
+          const stackItems: { label: string; isPrimary: boolean }[] = [];
+
+          const pushItem = (raw: string, isPrimary = false) => {
+            const label = labelMap[raw.toLowerCase()] || raw;
+            const key = label.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              stackItems.push({ label, isPrimary });
+            }
+          };
+
+          if (repo.language) pushItem(repo.language, true);
+          if (repo.language === "JavaScript") {
+            pushItem("HTML");
+            pushItem("CSS");
+          }
+          repo.topics?.slice(0, 3).forEach((t) => pushItem(t));
+
+          return (
+            <div
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/[0.08] relative z-10"
+              style={{
+                paddingTop: "8px",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] max-sm:text-[9.5px] tracking-wide min-w-0"
+                style={{ textShadow: "0 1px 6px rgba(0, 0, 0, 0.85)" }}
               >
-                {repo.language}
-              </motion.span>
-            )}
+                {stackItems.map((item, idx) => (
+                  <React.Fragment key={item.label}>
+                    <span
+                      className={item.isPrimary ? "font-semibold" : "text-slate-300/85"}
+                      style={item.isPrimary ? { color: cat.color } : undefined}
+                    >
+                      {item.label}
+                    </span>
+                    {idx < stackItems.length - 1 && (
+                      <span className="text-slate-500/70 select-none" aria-hidden="true">·</span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
 
-            {repo.language === "JavaScript" && (
-              <>
-                <motion.span
-                  whileHover={{ y: -2, scale: 1.05, boxShadow: "inset 0 1px 2px rgba(255,255,255,0.2), inset 0 -2px 6px rgba(0,0,0,0.8), 0 8px 20px -4px rgba(227, 76, 38, 0.5)" }}
-                  className="px-3.5 max-sm:px-2.5 py-1.5 max-sm:py-1 rounded-[8px] text-[12px] max-sm:text-[10px] font-bold border cursor-default transition-all duration-300 tracking-wide"
-                  style={{
-                    background: "linear-gradient(145deg, rgba(16, 22, 38, 0.7), rgba(8, 10, 16, 0.95))",
-                    borderColor: "rgba(227, 76, 38, 0.4)",
-                    color: "rgba(240, 100, 70, 1)",
-                    boxShadow: "inset 0 1px 1px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.3)"
-                  }}
-                >
-                  HTML
-                </motion.span>
-                <motion.span
-                  whileHover={{ y: -2, scale: 1.05, boxShadow: "inset 0 1px 2px rgba(255,255,255,0.2), inset 0 -2px 6px rgba(0,0,0,0.8), 0 8px 20px -4px rgba(38, 77, 228, 0.5)" }}
-                  className="px-3.5 max-sm:px-2.5 py-1.5 max-sm:py-1 rounded-[8px] text-[12px] max-sm:text-[10px] font-bold border cursor-default transition-all duration-300 tracking-wide"
-                  style={{
-                    background: "linear-gradient(145deg, rgba(16, 22, 38, 0.7), rgba(8, 10, 16, 0.95))",
-                    borderColor: "rgba(38, 77, 228, 0.4)",
-                    color: "rgba(100, 150, 255, 1)",
-                    boxShadow: "inset 0 1px 1px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.3)"
-                  }}
-                >
-                  CSS
-                </motion.span>
-              </>
-            )}
-            
-            {/* Topic Badges */}
-            {repo.topics?.slice(0, 4).map((t: string) => {
-              const customStyle: Record<string, { color: string, border: string, rgb: string, label: string }> = {
-                nextjs: { color: "rgba(255, 255, 255, 1)", border: "rgba(255, 255, 255, 0.4)", rgb: "255, 255, 255", label: "Next.js" },
-                react: { color: "rgba(97, 218, 251, 1)", border: "rgba(97, 218, 251, 0.4)", rgb: "97, 218, 251", label: "React" },
-                tailwindcss: { color: "rgba(56, 189, 248, 1)", border: "rgba(56, 189, 248, 0.4)", rgb: "56, 189, 248", label: "Tailwind" },
-                "framer-motion": { color: "rgba(232, 121, 249, 1)", border: "rgba(232, 121, 249, 0.4)", rgb: "232, 121, 249", label: "Motion" },
-              };
-              
-              const style = customStyle[t.toLowerCase()];
-              const tagColor = style?.color || "rgba(200, 215, 240, 0.9)";
-              const tagBorder = style?.border || "rgba(255,255,255,0.15)";
-              const tagRgb = style?.rgb || "255, 255, 255";
-              const tagLabel = style?.label || t;
-
-              return (
-                <motion.span
-                  whileHover={{ y: -2, scale: 1.05, boxShadow: `inset 0 1px 2px rgba(255,255,255,0.2), inset 0 -2px 6px rgba(0,0,0,0.8), 0 8px 20px -4px rgba(${tagRgb}, 0.5)` }}
-                  key={t}
-                  className="px-3.5 max-sm:px-2.5 py-1.5 max-sm:py-1 rounded-[8px] text-[12px] max-sm:text-[10px] font-bold border cursor-default transition-all duration-300 tracking-wide"
-                  style={{
-                    background: "linear-gradient(145deg, rgba(16, 22, 38, 0.7), rgba(8, 10, 16, 0.95))",
-                    borderColor: tagBorder,
-                    color: tagColor,
-                    boxShadow: "inset 0 1px 1px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.3)"
-                  }}
-                >
-                  {tagLabel}
-                </motion.span>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Stats Row */}
-        <div
-          className="flex items-center gap-6 max-sm:gap-3 pt-2 max-sm:pt-1.5 mb-3 max-sm:mb-2 text-[14px] max-sm:text-[11px] font-mono relative z-10"
-          style={{ color: "rgba(150,165,185,0.6)", transform: "translateZ(15px)", borderTop: "1px solid rgba(255,255,255,0.06)" }}
-        >
-          <span className="flex items-center gap-2">
-            <Star className="w-4 h-4 max-sm:w-3.5 max-sm:h-3.5" /> {repo.stargazers_count}
-          </span>
-          <span className="flex items-center gap-2">
-            <GitFork className="w-4 h-4 max-sm:w-3.5 max-sm:h-3.5" /> {repo.forks_count}
-          </span>
-        </div>
+              <div className="flex items-center gap-3.5 max-sm:gap-2.5 text-[12px] max-sm:text-[10.5px] font-mono text-slate-400 shrink-0 tabular-nums">
+                <span className="inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 max-sm:w-3 max-sm:h-3" /> {repo.stargazers_count}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <GitFork className="w-3.5 h-3.5 max-sm:w-3 max-sm:h-3" /> {repo.forks_count}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Action Buttons */}
         <div 
-          className="flex gap-2.5 max-sm:gap-1.5 mt-auto relative z-10 w-full" 
-          style={{ transform: "translateZ(30px)" }}
+          className="flex gap-2.5 max-sm:gap-2 relative z-10 w-full" 
+          style={{ marginTop: "auto", paddingTop: "2px" }}
         >
-          <motion.a
-            whileHover={{ y: -3, scale: 1.02, boxShadow: "inset 0 1px 2px rgba(255,255,255,0.15), inset 0 -2px 6px rgba(0,0,0,0.8), 0 10px 20px -5px rgba(0,0,0,0.8)" }}
-            whileTap={{ y: 2, scale: 0.98, boxShadow: "inset 0 2px 6px rgba(0,0,0,0.9), inset 0 1px 2px rgba(0,0,0,0.6)" }}
+          <RadialGlowButton
             href={repo.html_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 min-w-0 flex items-center justify-center gap-1.5 max-sm:gap-1 py-3.5 max-sm:py-2.5 px-3 max-sm:px-1.5 rounded-[12px] max-sm:rounded-[8px] text-[14px] max-sm:text-[10px] font-bold text-[rgba(255,255,255,0.9)] transition-colors duration-300 hover:text-white"
-            style={{
-              background: "linear-gradient(145deg, #1e2433, #0a0d14)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              boxShadow: "inset 0 1px 1px rgba(255,255,255,0.05), inset 0 -2px 4px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.3)",
-            }}
+            variant="dark"
+            className="flex-1 min-w-0"
           >
-            <Github className="w-4 h-4 max-sm:w-3 max-sm:h-3 shrink-0" />
+            <Github className="w-4 h-4 max-sm:w-3.5 max-sm:h-3.5 shrink-0" />
             <span className="truncate">Source code</span>
-          </motion.a>
+          </RadialGlowButton>
 
           {repo.homepage && (
-            <a
+            <RadialGlowButton
               href={repo.homepage}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 min-w-0 flex items-center justify-center gap-1.5 max-sm:gap-1 py-3.5 max-sm:py-2.5 px-3 max-sm:px-1.5 rounded-[12px] max-sm:rounded-[8px] text-[14px] max-sm:text-[10px] font-bold text-white transition-all duration-300 hover:opacity-90 hover:scale-[1.02]"
-              style={{
-                background: `linear-gradient(180deg, rgba(${cat.rgb}, 0.25) 0%, rgba(${cat.rgb}, 0.05) 100%)`,
-                border: `1px solid rgba(${cat.rgb}, 0.4)`,
-                boxShadow: `inset 0 1px 1px rgba(255,255,255,0.2), 0 0 20px rgba(${cat.rgb}, 0.3)`,
-                textShadow: "0 1px 2px rgba(0,0,0,0.5)"
-              }}
+              className="flex-1 min-w-0"
             >
-              <ExternalLink className="w-4 h-4 max-sm:w-3 max-sm:h-3 shrink-0" />
+              <ExternalLink className="w-3.5 h-3.5 max-sm:w-3 max-sm:h-3 shrink-0" />
               <span className="truncate">Live demo</span>
-            </a>
+            </RadialGlowButton>
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

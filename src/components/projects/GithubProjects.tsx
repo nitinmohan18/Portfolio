@@ -3,8 +3,17 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useGithub } from "@/hooks/useGithub";
 import ProjectCard from "./ProjectCard";
-import { motion, useMotionValue, useAnimationFrame, useTransform, useSpring } from "framer-motion";
-import { Loader2, GitBranch } from "lucide-react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useAnimationFrame,
+  useTransform,
+  useSpring,
+  useInView,
+  useReducedMotion,
+} from "framer-motion";
+import { Loader2, GitBranch, ChevronLeft, ChevronRight } from "lucide-react";
 import { Github } from "@/components/ui/Icons";
 
 interface CylindricalCardItemProps {
@@ -17,9 +26,9 @@ interface CylindricalCardItemProps {
   radius: number;
   containerWidth: number;
   cardWidth: number;
-  onPointerEnter: () => void;
-  onPointerLeave: () => void;
-  onPointerDown: (e: React.PointerEvent | React.TouchEvent) => void;
+  onPointerEnter: (e: React.PointerEvent) => void;
+  onPointerLeave: (e: React.PointerEvent) => void;
+  onPointerDown: (e: React.PointerEvent) => void;
 }
 
 function CylindricalCardItem({
@@ -64,33 +73,21 @@ function CylindricalCardItem({
     return Math.round(1000 - Math.abs(relX));
   });
 
-  // Smooth continuous cosine S-curve opacity for 360° visual density (Center, Left, Right, Far Left, Far Right)
+  // Smooth continuous cosine S-curve opacity (pure compositor property, no expensive filter)
   const opacity = useTransform(xOffset, (latestX: number) => {
     const rawX = baseX + latestX;
     let relX = ((rawX % totalWidth) + totalWidth) % totalWidth;
     if (relX > totalWidth / 2) relX -= totalWidth;
 
     const absX = Math.abs(relX);
-    const centerZone = Math.max(380, containerWidth * 0.32);
-    const edgeZone = Math.max(880, containerWidth * 0.78);
+    const centerZone = Math.max(320, containerWidth * 0.28);
+    const edgeZone = Math.max(760, containerWidth * 0.72);
 
     if (absX <= centerZone) return 1;
     if (absX >= edgeZone) return 0;
 
-    // Smooth Cosine S-Curve interpolation
     const progress = (absX - centerZone) / (edgeZone - centerZone);
     return 0.5 * (1 + Math.cos(Math.PI * progress));
-  });
-
-  // Spatial depth brightness lighting
-  const filter = useTransform(xOffset, (latestX: number) => {
-    const rawX = baseX + latestX;
-    let relX = ((rawX % totalWidth) + totalWidth) % totalWidth;
-    if (relX > totalWidth / 2) relX -= totalWidth;
-
-    const theta = relX / radius;
-    const brightness = Math.max(0.55, 1 - Math.abs(Math.sin(theta)) * 0.45);
-    return `brightness(${brightness})`;
   });
 
   return (
@@ -102,17 +99,15 @@ function CylindricalCardItem({
         transform,
         zIndex,
         opacity,
-        filter,
         transformStyle: "preserve-3d",
         backfaceVisibility: "hidden",
         width: cardWidth,
-        willChange: "transform, opacity, filter",
+        willChange: "transform, opacity",
       }}
       className="shrink-0 py-6 max-sm:py-2 pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       onPointerDown={onPointerDown}
-      onTouchStart={onPointerDown}
     >
       <ProjectCard repo={repo} index={index % originalLength} />
     </motion.div>
@@ -122,6 +117,8 @@ function CylindricalCardItem({
 function CylindricalCarousel({ cards }: { cards: any[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(1200);
+  const isInView = useInView(containerRef, { amount: 0 });
+  const shouldReduceMotion = useReducedMotion();
 
   const xOffset = useMotionValue(0);
 
@@ -132,6 +129,7 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
 
   // Physics & gesture tracking refs
   const isPointerDownRef = useRef(false);
+  const activePointerIdRef = useRef<number | null>(null);
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
   const startYRef = useRef(0);
@@ -139,6 +137,7 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
   const lastTimeRef = useRef(0);
   const startOffsetRef = useRef(0);
   const velocityRef = useRef(0);
+  const cleanupDragRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const updateWidth = () => {
@@ -148,54 +147,68 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
     };
     updateWidth();
     window.addEventListener("resize", updateWidth);
-    return () => window.removeEventListener("resize", updateWidth);
+    return () => {
+      window.removeEventListener("resize", updateWidth);
+      cleanupDragRef.current?.();
+    };
   }, []);
 
   const isMobile = containerWidth < 640;
-  const cardWidth = isMobile ? Math.min(containerWidth * 0.88, 380) : 460;
+  const cardWidth = isMobile ? Math.min(containerWidth * 0.84, 340) : 450;
   const gap = isMobile ? 16 : 32;
   const cardStep = cardWidth + gap;
 
-  // Duplicate cards 3x (12-15 items) for 360° continuous 3D cylinder density
-  const displayCards = [...cards, ...cards, ...cards];
-  const totalWidth = cards.length * cardStep;
-  const radius = isMobile ? Math.max(380, containerWidth * 0.95) : Math.max(820, containerWidth * 1.02);
+  // Duplicate cards enough times to fill the 360° cylinder without ever stacking duplicates at the same relX
+  const displayCards = cards.length >= 4 ? [...cards, ...cards] : [...cards, ...cards, ...cards];
+  const totalWidth = displayCards.length * cardStep;
+  const radius = isMobile ? Math.max(360, containerWidth * 0.92) : Math.max(820, containerWidth * 1.02);
 
-  const AUTO_SPEED = -1.22; // Ambient auto-scroll speed (20% faster: -1.22px per frame)
+  const AUTO_SPEED = isMobile ? -0.55 : -1.1;
 
-  // Secondary Motion Physics: Dynamic Perspective Pitch Axis (rotateX 2°-3° velocity lean)
+  const stepBy = (direction: -1 | 1) => {
+    carouselStateRef.current = "hover_paused";
+    velocityRef.current = 0;
+    const target = xOffset.get() + direction * cardStep;
+    animate(xOffset, target, {
+      type: "spring",
+      stiffness: 220,
+      damping: 26,
+      onComplete: () => {
+        if (!isHoveredRef.current) {
+          carouselStateRef.current = "auto";
+        }
+      },
+    });
+  };
+
+  // Secondary Motion Physics: Dynamic Perspective Pitch Axis (desktop only)
   const rotateXMotion = useMotionValue(0);
-  const rotateXSpring = useSpring(rotateXMotion, { stiffness: 180, damping: 22 });
+  const rotateXSpring = useSpring(rotateXMotion, { stiffness: 180, damping: 24 });
 
-  // 60FPS Physics Engine Loop with GPU Frame Clamping
+  // High-refresh-rate safe physics loop (paused automatically when off-screen)
   useAnimationFrame((_, delta) => {
-    const dt = Math.min(1.5, Math.max(0.5, delta / 16.67));
+    if (!isInView || shouldReduceMotion) return;
 
-    // Dynamic Perspective Lean (rotateX 2°-3° based on drag/momentum velocity)
-    let targetLean = 0;
-    if (carouselStateRef.current === "drag" || carouselStateRef.current === "momentum") {
-      const vel = velocityRef.current;
-      targetLean = Math.max(-3, Math.min(3, -vel * 0.12));
+    const dt = Math.min(2, Math.max(0.25, delta / 16.67));
+
+    if (!isMobile) {
+      let targetLean = 0;
+      if (carouselStateRef.current === "drag" || carouselStateRef.current === "momentum") {
+        const vel = velocityRef.current;
+        targetLean = Math.max(-2.5, Math.min(2.5, -vel * 0.1));
+      }
+      rotateXMotion.set(targetLean);
     }
-    rotateXMotion.set(targetLean);
 
-    // State: Hover Paused -> Freeze at exact current position, never resume while hovered
-    if (carouselStateRef.current === "hover_paused") {
+    if (carouselStateRef.current === "hover_paused" || carouselStateRef.current === "drag") {
       return;
     }
 
-    // State: Active User Drag -> Directly driven 1:1 by pointer/touch move handler
-    if (carouselStateRef.current === "drag") {
-      return;
-    }
-
-    // State: Momentum Decay after Drag Release
     if (carouselStateRef.current === "momentum") {
-      velocityRef.current *= Math.pow(0.935, dt);
+      velocityRef.current *= Math.pow(0.94, dt);
       xOffset.set(xOffset.get() + velocityRef.current * dt);
 
-      // Settle velocity and transition to hover_paused or auto
-      if (Math.abs(velocityRef.current - AUTO_SPEED) < 0.1 || Math.abs(velocityRef.current) < 0.08) {
+      if (Math.abs(velocityRef.current) < 0.12) {
         if (isHoveredRef.current) {
           velocityRef.current = 0;
           carouselStateRef.current = "hover_paused";
@@ -207,16 +220,14 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
       return;
     }
 
-    // State: Auto Rotate
-    if (carouselStateRef.current === "auto") {
-      if (!isHoveredRef.current) {
-        xOffset.set(xOffset.get() + AUTO_SPEED * dt);
-      }
+    if (carouselStateRef.current === "auto" && !isHoveredRef.current) {
+      xOffset.set(xOffset.get() + AUTO_SPEED * dt);
     }
   });
 
-  // Container Level Hover Handling (Continuous Interactive Region, Zero Flickering)
-  const handlePointerEnter = () => {
+  // Mouse-only hover handling (prevents sticky hover-pause on mobile touchscreens)
+  const handlePointerEnter = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
     isHoveredRef.current = true;
     if (carouselStateRef.current === "auto") {
       carouselStateRef.current = "hover_paused";
@@ -224,149 +235,160 @@ function CylindricalCarousel({ cards }: { cards: any[] }) {
     }
   };
 
-  const handlePointerLeave = () => {
+  const handlePointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") return;
     isHoveredRef.current = false;
     if (carouselStateRef.current === "hover_paused") {
       carouselStateRef.current = "auto";
     }
   };
 
-  // High-Priority Pointer & Touch Drag Initialization
-  const handlePointerDown = (e: React.PointerEvent | React.TouchEvent) => {
-    if ("button" in e && e.button !== 0) return;
+  // Single unified PointerEvent drag handler (no duplicate touch + pointer firing)
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (isPointerDownRef.current) return;
 
-    // Highest Priority: If user clicked directly on a button or link, skip drag completely!
     const target = e.target as HTMLElement | null;
     if (target && target.closest("a, button, [role='button'], input, select, textarea")) {
-      return; // Let native link/button click process without drag interception
+      return;
     }
 
-    const clientX = "touches" in e ? e.touches[0].clientX : (e as React.PointerEvent).clientX;
-    const clientY = "touches" in e ? e.touches[0].clientY : (e as React.PointerEvent).clientY;
-
     isPointerDownRef.current = true;
+    activePointerIdRef.current = e.pointerId;
     isDraggingRef.current = false;
-    startXRef.current = clientX;
-    startYRef.current = clientY;
-    lastXRef.current = clientX;
+    startXRef.current = e.clientX;
+    startYRef.current = e.clientY;
+    lastXRef.current = e.clientX;
     lastTimeRef.current = performance.now();
     startOffsetRef.current = xOffset.get();
 
-    const handleMove = (moveEvent: MouseEvent | TouchEvent) => {
-      if (!isPointerDownRef.current) return;
+    const handleMove = (moveEvent: PointerEvent) => {
+      if (!isPointerDownRef.current || moveEvent.pointerId !== activePointerIdRef.current) return;
 
-      const currentX = "touches" in moveEvent ? (moveEvent as TouchEvent).touches[0].clientX : (moveEvent as MouseEvent).clientX;
-      const currentY = "touches" in moveEvent ? (moveEvent as TouchEvent).touches[0].clientY : (moveEvent as MouseEvent).clientY;
+      const diffX = moveEvent.clientX - startXRef.current;
+      const diffY = moveEvent.clientY - startYRef.current;
 
-      const diffX = currentX - startXRef.current;
-      const diffY = currentY - startYRef.current;
-
-      // Gesture Recognition Threshold: Only enter drag mode if pointer moves > 8px
       if (!isDraggingRef.current) {
         if (Math.abs(diffX) > 8 && Math.abs(diffX) > Math.abs(diffY)) {
           isDraggingRef.current = true;
           carouselStateRef.current = "drag";
+        } else if (Math.abs(diffY) > 10 && Math.abs(diffY) > Math.abs(diffX)) {
+          // User is scrolling vertically; release drag tracking cleanly
+          cleanup();
+          return;
         }
       }
 
       if (isDraggingRef.current) {
-        // Prevent default mobile page scrolling only AFTER drag has explicitly started
-        if (moveEvent.cancelable) {
-          moveEvent.preventDefault();
-        }
-
         const currentTime = performance.now();
         const timeDelta = Math.max(1, currentTime - lastTimeRef.current);
 
-        // Instantaneous 1:1 velocity calculation
-        const instantVelocity = ((currentX - lastXRef.current) / timeDelta) * 16.67;
-        velocityRef.current = velocityRef.current * 0.35 + instantVelocity * 0.65;
+        const instantVelocity = ((moveEvent.clientX - lastXRef.current) / timeDelta) * 16.67;
+        velocityRef.current = velocityRef.current * 0.4 + instantVelocity * 0.6;
 
-        lastXRef.current = currentX;
+        lastXRef.current = moveEvent.clientX;
         lastTimeRef.current = currentTime;
 
-        // Direct 1:1 cylinder rotation
         xOffset.set(startOffsetRef.current + diffX * 1.15);
       }
     };
 
-    const handleUp = () => {
-      window.removeEventListener("pointermove", handleMove as any);
+    const cleanup = () => {
+      window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerup", handleUp);
       window.removeEventListener("pointercancel", handleUp);
-      window.removeEventListener("touchmove", handleMove as any);
-      window.removeEventListener("touchend", handleUp);
-      window.removeEventListener("touchcancel", handleUp);
-
+      cleanupDragRef.current = null;
       isPointerDownRef.current = false;
+      activePointerIdRef.current = null;
+    };
 
-      if (isDraggingRef.current) {
+    const handleUp = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId !== activePointerIdRef.current) return;
+      const wasDragging = isDraggingRef.current;
+      cleanup();
+
+      if (wasDragging) {
         carouselStateRef.current = "momentum";
-
-        setTimeout(() => {
-          isDraggingRef.current = false;
-        }, 60);
+        isDraggingRef.current = false;
       } else {
-        // Simple tap/click (< 8px movement): maintain hover_paused or auto
-        if (isHoveredRef.current) {
-          carouselStateRef.current = "hover_paused";
-        } else {
-          carouselStateRef.current = "auto";
-        }
+        carouselStateRef.current = isHoveredRef.current ? "hover_paused" : "auto";
       }
     };
 
-    window.addEventListener("pointermove", handleMove as any, { passive: false });
+    cleanupDragRef.current = cleanup;
+    window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleUp);
     window.addEventListener("pointercancel", handleUp);
-    window.addEventListener("touchmove", handleMove as any, { passive: false });
-    window.addEventListener("touchend", handleUp);
-    window.addEventListener("touchcancel", handleUp);
   };
 
   return (
-    <motion.div
-      ref={containerRef}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 1 }}
-      className="relative w-full h-[500px] max-sm:h-[460px] flex items-center justify-center overflow-visible select-none pointer-events-none"
-      style={{
-        perspective: isMobile ? "900px" : "1400px",
-        perspectiveOrigin: "50% 50%",
-        transformStyle: "preserve-3d",
-      }}
-    >
-      {/* Dynamic Perspective 3D Carousel Stage */}
+    <div className="w-full flex flex-col items-center">
       <motion.div
-        className="relative w-full h-[480px] max-sm:h-[440px] flex items-center justify-center pointer-events-none"
-        style={{ transformStyle: "preserve-3d", rotateX: rotateXSpring }}
+        ref={containerRef}
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full h-[500px] max-sm:h-[400px] flex items-center justify-center overflow-visible select-none pointer-events-none"
+        style={{
+          perspective: isMobile ? "950px" : "1400px",
+          perspectiveOrigin: "50% 50%",
+          transformStyle: "preserve-3d",
+        }}
       >
-        <div
-          className="relative w-full h-full flex items-center justify-center pointer-events-none"
-          style={{ transformStyle: "preserve-3d" }}
+        {/* Dynamic Perspective 3D Carousel Stage */}
+        <motion.div
+          className="relative w-full h-[480px] max-sm:h-[380px] flex items-center justify-center pointer-events-none"
+          style={{ transformStyle: "preserve-3d", rotateX: rotateXSpring }}
         >
-          {displayCards.map((repo, i) => (
-            <CylindricalCardItem
-              key={`cyl-card-${i}`}
-              repo={repo}
-              index={i}
-              originalLength={cards.length}
-              cardStep={cardStep}
-              totalWidth={totalWidth}
-              xOffset={xOffset}
-              radius={radius}
-              containerWidth={containerWidth}
-              cardWidth={cardWidth}
-              onPointerEnter={handlePointerEnter}
-              onPointerLeave={handlePointerLeave}
-              onPointerDown={handlePointerDown}
-            />
-          ))}
-        </div>
+          <div
+            className="relative w-full h-full flex items-center justify-center pointer-events-none"
+            style={{ transformStyle: "preserve-3d" }}
+          >
+            {displayCards.map((repo, i) => (
+              <CylindricalCardItem
+                key={`cyl-card-${i}`}
+                repo={repo}
+                index={i}
+                originalLength={cards.length}
+                cardStep={cardStep}
+                totalWidth={totalWidth}
+                xOffset={xOffset}
+                radius={radius}
+                containerWidth={containerWidth}
+                cardWidth={cardWidth}
+                onPointerEnter={handlePointerEnter}
+                onPointerLeave={handlePointerLeave}
+                onPointerDown={handlePointerDown}
+              />
+            ))}
+          </div>
+        </motion.div>
       </motion.div>
-    </motion.div>
+
+      {/* Mobile-friendly step controls */}
+      <div className="sm:hidden flex items-center justify-center gap-3 mt-1">
+        <button
+          type="button"
+          aria-label="Previous project"
+          onClick={() => stepBy(1)}
+          className="inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-[#0b101d]/90 text-slate-200 active:scale-90 transition-transform"
+        >
+          <ChevronLeft className="size-4.5" />
+        </button>
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
+          Swipe or tap
+        </span>
+        <button
+          type="button"
+          aria-label="Next project"
+          onClick={() => stepBy(-1)}
+          className="inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-[#0b101d]/90 text-slate-200 active:scale-90 transition-transform"
+        >
+          <ChevronRight className="size-4.5" />
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -375,7 +397,10 @@ export default function GithubProjects() {
 
   const repos = useMemo(() => {
     if (!rawRepos || rawRepos.length === 0) return rawRepos;
-    const filtered = rawRepos.filter((r) => r.name.toLowerCase() !== "nitinmohan18");
+    const filtered = rawRepos.filter((r) => {
+      const lower = r.name.toLowerCase();
+      return lower !== "nitinmohan18" && lower !== "skillpluse";
+    });
     const hasHyper = filtered.some((r) => r.name.toLowerCase().includes("hyperlearning"));
     if (!hasHyper) {
       return [
@@ -457,7 +482,7 @@ export default function GithubProjects() {
           href="https://github.com/nitinmohan18"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-6 p-1.5 pr-6 rounded-[22px] text-xs font-mono tracking-[0.2em] text-white transition-all duration-300 group select-none cursor-pointer"
+          className="inline-flex items-center gap-6 max-sm:gap-3 p-1.5 pr-6 max-sm:pr-4 rounded-[22px] max-sm:rounded-[18px] text-xs font-mono tracking-[0.2em] text-white transition-all duration-300 group select-none cursor-pointer max-w-[92vw]"
           style={{
             background: "linear-gradient(180deg, #120f0c 0%, #060504 100%)",
             border: "1px solid rgba(255, 220, 190, 0.08)",
@@ -466,23 +491,23 @@ export default function GithubProjects() {
         >
           {/* Left Raised 3D Dark Square Badge */}
           <div
-            className="w-11 h-11 rounded-[16px] flex items-center justify-center transition-all duration-300 group-hover:scale-105"
+            className="w-11 h-11 max-sm:w-9 max-sm:h-9 rounded-[16px] max-sm:rounded-[12px] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-105"
             style={{
               background: "linear-gradient(180deg, #181410 0%, #090706 100%)",
               border: "1px solid rgba(255, 220, 190, 0.1)",
               boxShadow: "inset 0 1px 1.5px rgba(255, 230, 200, 0.15), inset 0 -2px 5px rgba(0, 0, 0, 0.9), 0 4px 12px rgba(0, 0, 0, 0.7)",
             }}
           >
-            <Github className="w-5 h-5 text-white transition-colors duration-300" />
+            <Github className="w-5 h-5 max-sm:w-4 max-sm:h-4 text-white transition-colors duration-300" />
           </div>
 
           {/* Center Monospace Text */}
-          <span className="font-bold text-white tracking-[0.22em] text-[13px] whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+          <span className="font-bold text-white tracking-[0.22em] max-sm:tracking-[0.12em] text-[13px] max-sm:text-[10.5px] whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
             EXPLORE ALL REPOSITORIES
           </span>
 
           {/* Right Branch Icon */}
-          <GitBranch className="w-5 h-5 text-white shrink-0 group-hover:rotate-12 transition-transform duration-300" />
+          <GitBranch className="w-5 h-5 max-sm:w-4 max-sm:h-4 text-white shrink-0 group-hover:rotate-12 transition-transform duration-300" />
         </motion.a>
       </motion.div>
     </div>

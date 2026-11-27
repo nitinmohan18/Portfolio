@@ -1,204 +1,515 @@
 "use client";
-import React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, type Transition } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { skillGroups } from "@/data/skills";
 import type { Skill } from "@/data/skills";
+import { cn } from "@/lib/utils";
+
+const CAROUSEL_TRANSITION: Transition = {
+  type: "spring",
+  bounce: 0.14,
+  duration: 0.85,
+};
+
+const categoryMeta: Record<string, { bg: string; tag: string; subtitle: string }> = {
+  languages: {
+    bg: "/images/skills/languages-bg.jpg",
+    tag: "CORE SYNTAX",
+    subtitle: "Systems, scripting & typed web",
+  },
+  frontend: {
+    bg: "/images/skills/frontend-bg.jpg",
+    tag: "INTERFACE",
+    subtitle: "Responsive UI & SSR apps",
+  },
+  tools: {
+    bg: "/images/skills/tools-bg.jpg",
+    tag: "WORKFLOW",
+    subtitle: "Version control & cloud deploy",
+  },
+  databases: {
+    bg: "/images/skills/databases-bg.jpg",
+    tag: "PERSISTENCE",
+    subtitle: "Relational, NoSQL & caching",
+  },
+  ai_ml: {
+    bg: "/images/skills/aiml-bg.jpg",
+    tag: "INTELLIGENCE",
+    subtitle: "Deep learning & data pipelines",
+  },
+  backend: {
+    bg: "/images/skills/backend-bg.jpg",
+    tag: "ARCHITECTURE",
+    subtitle: "APIs, services & servers",
+  },
+};
+
+const skillRoles: Record<string, string> = {
+  Python: "Core / AI",
+  JavaScript: "Web",
+  "C++": "Systems",
+  TypeScript: "Typed",
+  HTML5: "Markup",
+  CSS3: "Styling",
+  "Next.js": "SSR",
+  Git: "VCS",
+  GitHub: "Collab",
+  Vercel: "Edge",
+  Render: "Cloud",
+  MongoDB: "NoSQL",
+  MySQL: "RDBMS",
+  PostgreSQL: "SQL",
+  Redis: "Cache",
+  TensorFlow: "DL",
+  PyTorch: "Neural",
+  "Scikit-Learn": "ML",
+  NumPy: "Arrays",
+  Pandas: "Data",
+  FastAPI: "Async",
+  Flask: "Micro",
+  "Express.js": "REST",
+  "Node.js": "Runtime",
+  Django: "MVC",
+};
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
 
 export default function SkillGrid() {
+  const maxIndex = Math.max(0, skillGroups.length - 1);
+  const [currentIndex, setCurrentIndex] = useState(1);
+  const [slideWidth, setSlideWidth] = useState(254);
+  const [isMobile, setIsMobile] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  const rotationStep = isMobile ? 44 : 56;
+  const inactiveScale = 0.85;
+
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerSwipeRef = useRef<{ id: number; x: number; y: number; handled: boolean } | null>(null);
+  const wheelAccumRef = useRef(0);
+  const wheelLockRef = useRef(0);
+
+  useEffect(() => {
+    const updateWidth = () => {
+      const mobile = window.innerWidth < 640;
+      setIsMobile(mobile);
+      setSlideWidth(mobile ? Math.min(Math.round(window.innerWidth * 0.65), 246) : 254);
+    };
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+    return () => window.removeEventListener("resize", updateWidth);
+  }, []);
+
+  const selectSlide = useCallback(
+    (nextIndex: number) => {
+      if (!skillGroups.length) return;
+      const resolvedIndex = (nextIndex + skillGroups.length) % skillGroups.length;
+      setCurrentIndex(clamp(resolvedIndex, 0, maxIndex));
+    },
+    [maxIndex]
+  );
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      selectSlide(currentIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      selectSlide(currentIndex + 1);
+    }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 0) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchStartRef.current || e.touches.length === 0) return;
+    const dx = e.touches[0].clientX - touchStartRef.current.x;
+    const dy = e.touches[0].clientY - touchStartRef.current.y;
+    if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+      selectSlide(currentIndex + (dx < 0 ? 1 : -1));
+      touchStartRef.current = null;
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchStartRef.current || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+      selectSlide(currentIndex + (dx < 0 ? 1 : -1));
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return; // Handled by touch handlers above
+    if (e.button !== 0) return;
+    pointerSwipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, handled: false };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = pointerSwipeRef.current;
+    if (!state || state.handled || state.id !== e.pointerId) return;
+    const dx = e.clientX - state.x;
+    const dy = e.clientY - state.y;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+      state.handled = true;
+      selectSlide(currentIndex + (dx < 0 ? 1 : -1));
+    }
+  };
+
+  const handlePointerUp = () => {
+    pointerSwipeRef.current = null;
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 4) {
+      return;
+    }
+    const now = Date.now();
+    if (now < wheelLockRef.current) {
+      return;
+    }
+
+    wheelAccumRef.current += e.deltaX;
+    if (Math.abs(wheelAccumRef.current) >= 36) {
+      const direction = wheelAccumRef.current > 0 ? 1 : -1;
+      wheelAccumRef.current = 0;
+      wheelLockRef.current = now + 280;
+      selectSlide(currentIndex + direction);
+    }
+  };
+
   return (
-    <div className="w-full flex justify-center items-center max-sm:block">
-      <div className="grid grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr gap-x-2.5 gap-y-5 sm:gap-8 lg:gap-12 w-full max-sm:w-[92vw] max-sm:relative max-sm:left-1/2 max-sm:-translate-x-1/2 max-w-[1100px] perspective-1000 px-0 sm:px-0">
-        {skillGroups.map((group, i) => (
-          <SkillCard key={group.category} group={group} index={i} />
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Skills perspective carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="relative isolate w-full overflow-hidden outline-none"
+    >
+      <style>{`
+        @keyframes spinOrbit {
+          from { transform: rotate(0deg); }
+          to   { transform: rotate(360deg); }
+        }
+        .skill-orbit-ring {
+          animation: spinOrbit 4s linear infinite;
+          will-change: transform;
+        }
+        .portrait-card-content {
+          padding: 14px 12px 12px;
+        }
+        .portrait-skill-chip {
+          padding: 6px 9px;
+        }
+        .carousel-controls-bar {
+          margin-top: 16px;
+          padding: 6px 10px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .skill-orbit-ring {
+            animation: none;
+          }
+        }
+      `}</style>
+
+      {/* 3D Perspective Viewport */}
+      <div
+        className="relative w-full h-[396px] sm:h-[436px] overflow-hidden touch-pan-y select-none"
+        style={{ perspective: "1200px" }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+      >
+        <motion.div
+          className="absolute left-1/2 top-1/2 flex w-fit -translate-y-1/2 items-center"
+          animate={{ x: -(currentIndex * slideWidth + slideWidth / 2) }}
+          transition={shouldReduceMotion ? { duration: 0 } : CAROUSEL_TRANSITION}
+        >
+          {skillGroups.map((group, index) => {
+            const isActive = currentIndex === index;
+
+            return (
+              <div
+                key={group.category}
+                className="shrink-0"
+                style={{ width: slideWidth, perspective: "1200px" }}
+              >
+                <motion.div
+                  className="flex w-full flex-col items-center gap-3 will-change-transform"
+                  animate={{
+                    rotateY: shouldReduceMotion ? 0 : (currentIndex - index) * rotationStep,
+                    scale: isActive ? 1 : inactiveScale,
+                  }}
+                  transition={shouldReduceMotion ? { duration: 0 } : CAROUSEL_TRANSITION}
+                  style={{ transformStyle: "preserve-3d" }}
+                >
+                  <div
+                    role="button"
+                    tabIndex={isActive ? -1 : 0}
+                    aria-label={`Show ${group.label}`}
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => {
+                      if (!isActive) selectSlide(index);
+                    }}
+                    onKeyDown={(e) => {
+                      if (!isActive && (e.key === "Enter" || e.key === " ")) {
+                        e.preventDefault();
+                        selectSlide(index);
+                      }
+                    }}
+                    className={cn(
+                      "aspect-[3/4] w-full text-left",
+                      !isActive && "cursor-pointer"
+                    )}
+                  >
+                    <SkillCard group={group} isActive={isActive} />
+                  </div>
+
+                  {/* Category Title Below Card (matching reference) */}
+                  <motion.p
+                    className="whitespace-nowrap text-sm font-semibold tracking-wide text-white/95"
+                    animate={{
+                      opacity: isActive ? 1 : 0,
+                      y: isActive ? 0 : 4,
+                    }}
+                    transition={shouldReduceMotion ? { duration: 0 } : CAROUSEL_TRANSITION}
+                  >
+                    {group.label}
+                  </motion.p>
+                </motion.div>
+              </div>
+            );
+          })}
+        </motion.div>
+      </div>
+
+      {/* Carousel Controls: Desktop Dot Dock + Mobile Compact Switcher */}
+      <div className="w-full flex justify-center px-2">
+        {/* Desktop Control Dock */}
+        <div
+          className="carousel-controls-bar hidden sm:inline-flex items-center justify-center gap-3 rounded-full border border-white/[0.09] text-slate-300"
+          style={{
+            background: "linear-gradient(180deg, rgba(16, 23, 40, 0.86) 0%, rgba(8, 11, 20, 0.95) 100%)",
+            boxShadow: "0 10px 24px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+          }}
+        >
+          <button
+            type="button"
+            aria-label="Show previous slide"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.03] transition-[transform,background-color,border-color,color] duration-200 hover:border-cyan-400/35 hover:bg-cyan-400/10 hover:text-cyan-300 active:scale-90 cursor-pointer"
+            onClick={() => selectSlide(currentIndex - 1)}
+          >
+            <ChevronLeft className="size-4.5" />
+          </button>
+
+          <span className="h-4 w-px bg-white/[0.08]" aria-hidden="true" />
+
+          <div className="flex items-center justify-center gap-2 px-1.5">
+            {skillGroups.map((group, index) => {
+              const active = currentIndex === index;
+              return (
+                <button
+                  key={group.category}
+                  type="button"
+                  aria-label={`Show ${group.label}`}
+                  aria-current={active ? "true" : undefined}
+                  className="py-2 px-0.5 flex items-center justify-center cursor-pointer"
+                  onClick={() => selectSlide(index)}
+                >
+                  <span
+                    className={cn(
+                      "block h-2 rounded-full transition-[width,background-color,opacity,box-shadow] duration-300 ease-out",
+                      active
+                        ? "w-6 bg-gradient-to-r from-cyan-400 to-blue-400 shadow-[0_0_8px_rgba(34,211,238,0.45)]"
+                        : "w-2 bg-slate-500/45 hover:bg-slate-300/70"
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="h-4 w-px bg-white/[0.08]" aria-hidden="true" />
+
+          <button
+            type="button"
+            aria-label="Show next slide"
+            className="inline-flex size-10 items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.03] transition-[transform,background-color,border-color,color] duration-200 hover:border-cyan-400/35 hover:bg-cyan-400/10 hover:text-cyan-300 active:scale-90 cursor-pointer"
+            onClick={() => selectSlide(currentIndex + 1)}
+          >
+            <ChevronRight className="size-4.5" />
+          </button>
+        </div>
+
+        {/* Mobile Compact Switcher (prevents dot overflow & gives clear thumb controls) */}
+        <div
+          className="sm:hidden inline-flex items-center justify-between gap-3 w-full max-w-[280px] rounded-2xl border border-white/[0.09] text-slate-200"
+          style={{
+            marginTop: "10px",
+            padding: "4px 6px",
+            background: "linear-gradient(180deg, rgba(16, 23, 40, 0.88) 0%, rgba(8, 11, 20, 0.96) 100%)",
+            boxShadow: "0 10px 24px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+          }}
+        >
+          <button
+            type="button"
+            aria-label="Show previous skill category"
+            className="inline-flex size-11 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.04] text-slate-200 active:scale-90 active:bg-cyan-400/15 transition-[transform,background-color] duration-150 shrink-0"
+            onClick={() => selectSlide(currentIndex - 1)}
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+
+          <div className="flex flex-col items-center justify-center min-w-0">
+            <span className="font-mono text-[12px] font-semibold tabular-nums text-cyan-300 tracking-widest">
+              {String(currentIndex + 1).padStart(2, "0")} / {String(skillGroups.length).padStart(2, "0")}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Show next skill category"
+            className="inline-flex size-11 items-center justify-center rounded-xl border border-white/[0.07] bg-white/[0.04] text-slate-200 active:scale-90 active:bg-cyan-400/15 transition-[transform,background-color] duration-150 shrink-0"
+            onClick={() => selectSlide(currentIndex + 1)}
+          >
+            <ChevronRight className="size-5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SkillCard({
+  group,
+  isActive,
+}: {
+  group: typeof skillGroups[0];
+  isActive: boolean;
+}) {
+  const meta = categoryMeta[group.category];
+  const bgImage = meta?.bg;
+
+  return (
+    <div
+      style={{
+        background: "#080c16",
+        boxShadow: isActive
+          ? "0 20px 40px -12px rgba(0,0,0,0.9), 0 0 22px rgba(34,211,238,0.12), inset 0 1px 0 rgba(255,255,255,0.14)"
+          : "0 12px 24px -8px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.08)",
+      }}
+      className={cn(
+        "group relative flex flex-col justify-between h-full w-full rounded-xl border overflow-hidden transition-[border-color,box-shadow] duration-300",
+        isActive ? "border-[#22d3ee]/40" : "border-white/10 hover:border-white/25"
+      )}
+    >
+      {/* Full-bleed High-Res Background Image */}
+      {bgImage && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <img
+            src={bgImage}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className={cn(
+              "w-full h-full object-cover transition-[opacity,transform] duration-500 ease-out",
+              isActive
+                ? "opacity-75 group-hover:opacity-85 group-hover:scale-[1.03]"
+                : "opacity-55"
+            )}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(6, 9, 17, 0.45) 0%, rgba(6, 9, 17, 0.35) 38%, rgba(5, 8, 15, 0.9) 100%)",
+            }}
+          />
+        </div>
+      )}
+
+      {/* Top Editorial Context (fills upper space cleanly without blocking art) */}
+      <div className="portrait-card-content relative z-10 flex flex-col gap-0.5">
+        <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-cyan-300/80">
+          {meta?.tag}
+        </span>
+        <p className="text-[11px] leading-snug text-slate-300/85 m-0">
+          {meta?.subtitle}
+        </p>
+      </div>
+
+      {/* Compact Vertical Skill List in Lower Half */}
+      <div className="portrait-card-content relative z-10 flex flex-col gap-1.5 w-full">
+        {group.skills.map((skill) => (
+          <SkillChip key={skill.name} skill={skill} />
         ))}
       </div>
     </div>
   );
 }
 
-function SkillCard({ group, index }: { group: typeof skillGroups[0]; index: number }) {
-  const isSingle = group.skills.length === 1;
-
-  // Reduced 3D Tilt Effect Setup (Premium Subtle 3D)
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const mouseXSpring = useSpring(x, { stiffness: 400, damping: 40 });
-  const mouseYSpring = useSpring(y, { stiffness: 400, damping: 40 });
-
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["3deg", "-3deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-3deg", "3deg"]);
-
-  const handleMouseMove = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    const xPct = mouseX / width - 0.5;
-    const yPct = mouseY / height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
-  }, [x, y]);
-
-  const handleMouseLeave = React.useCallback(() => {
-    x.set(0);
-    y.set(0);
-  }, [x, y]);
-
-  const handleTouchMove = React.useCallback((e: React.TouchEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const touchX = Math.max(0, Math.min(e.touches[0].clientX - rect.left, width));
-    const touchY = Math.max(0, Math.min(e.touches[0].clientY - rect.top, height));
-    const xPct = touchX / width - 0.5;
-    const yPct = touchY / height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
-  }, [x, y]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, ease: "easeOut", delay: index * 0.1 }}
-      whileHover={{ y: -4, scale: 1.01 }}
-      whileTap={{ scale: 0.98, y: 0 }}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-        willChange: "transform, opacity", // Forces dedicated GPU layer to prevent rendering lag
-        background: "radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.08) 0%, rgba(10, 15, 28, 0.9) 60%, rgba(5, 8, 15, 1) 100%)",
-        boxShadow: "0 10px 30px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.1), inset 0 -4px 8px rgba(0,0,0,0.8)",
-      }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onTouchStart={handleTouchMove}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleMouseLeave}
-      className="group relative flex flex-col h-full rounded-[16px] border border-white/[0.05] overflow-hidden transition-all duration-500 cursor-pointer hover:border-[#22d3ee]/40 hover:shadow-[0_15px_35px_rgba(34,211,238,0.15)]"
-    >
-      {/* Internal sharp glowing border */}
-      <div className="absolute inset-[1px] rounded-[15px] border border-white/[0.03] pointer-events-none" style={{ transform: "translateZ(1px)" }} />
-
-      {/* Realistic Curved Top Glass Reflection */}
-      <div className="absolute inset-x-2 top-1 h-[30%] bg-gradient-to-b from-white/[0.06] to-transparent rounded-t-[14px] opacity-80 pointer-events-none transition-opacity duration-500 group-hover:opacity-100" />
-
-      <div className="p-2 sm:p-6 md:p-7 flex flex-col h-full relative z-10 w-full" style={{ transform: "translateZ(15px)" }}>
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row items-center sm:items-center max-sm:gap-0 sm:gap-3 mb-4 sm:mb-5 w-full">
-          {/* Sharp Glowing Category Indicator */}
-          <div className="relative flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-[8px] bg-[#0d101c] border border-[#22d3ee]/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] group-hover:border-[#22d3ee]/70 transition-colors duration-500 shrink-0">
-            <div className="w-1.5 h-1.5 rounded-[2px] bg-gradient-to-r from-cyan-400 to-emerald-400 shadow-[0_0_8px_rgba(34,211,238,0.8)] group-hover:scale-125 group-hover:shadow-[0_0_12px_rgba(34,211,238,1)] transition-all duration-500" />
-          </div>
-          <h3 className="text-[17px] sm:text-[19px] md:text-[21px] font-bold text-white tracking-wide relative z-10 text-center max-sm:-mt-2" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.5)" }}>
-            {group.label}
-          </h3>
-        </div>
-
-        {/* Skills Grid */}
-        <div className={`
-          grid grid-cols-2 gap-1.5 sm:gap-3 w-full mt-auto
-          sm:w-[92%] sm:mx-auto sm:relative sm:left-2 md:left-3 
-          ${isSingle ? 'grid-cols-1 sm:grid-cols-1' : ''}
-        `}>
-          {group.skills.map((skill, j) => {
-            // Restore desktop specific logic for odd final items
-            const isLastOdd = !isSingle && group.skills.length % 2 !== 0 && j === group.skills.length - 1;
-            
-            return (
-              <SkillChip 
-                key={skill.name} 
-                skill={skill} 
-                isSingle={isSingle} 
-                className={`w-full max-sm:w-[calc(100%-8px)] max-sm:mx-auto ${j % 2 === 0 ? 'max-sm:translate-x-[5px]' : ''} ${isLastOdd ? 'col-span-2 sm:col-span-2 place-self-center w-[calc(50%-3px)] sm:w-[calc(50%-6px)]' : ''} ${isSingle ? 'w-full' : ''}`}
-              />
-            );
-          })}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function SkillChip({ skill, isSingle, className = "" }: { skill: Skill; isSingle: boolean; className?: string }) {
-  // Map pure black or very dark colors to white so the glowing animation is visible against dark backgrounds
+function SkillChip({ skill }: { skill: Skill }) {
   const isDark = ["#000000", "#181717"].includes(skill.color);
-  const glowColor = isDark ? "#ffffff" : skill.color;
-  
-  const isPandasOrDjango = skill.name.toLowerCase() === "pandas" || skill.name.toLowerCase() === "django";
-  const baseY = isPandasOrDjango ? -4 : 0;
+  const accentColor = isDark ? "#cbd5e1" : skill.color;
+  const role = skillRoles[skill.name];
 
   return (
-    <motion.div
-      initial={{ y: baseY }}
-      whileHover={{ y: baseY - 2, scale: 1.05, boxShadow: `inset 0 1px 2px rgba(255,255,255,0.2), inset 0 -2px 6px rgba(0,0,0,0.8), 0 8px 20px -4px ${glowColor}40` }}
-      whileTap={{ y: baseY + 2, scale: 0.94, boxShadow: `inset 0 2px 4px rgba(0,0,0,0.8), 0 4px 15px ${glowColor}60` }}
-      className={`relative flex max-sm:flex-col max-sm:justify-center items-center gap-2 sm:gap-2.5 p-2.5 py-3 sm:p-[9px] rounded-[10px] sm:rounded-[12px] border transition-all duration-300 group/skill hover:border-[${glowColor}]/50 active:border-[${glowColor}]/70 ${isSingle ? 'py-4 justify-center' : ''} ${className}`}
-      style={{ 
-        transformStyle: "preserve-3d", 
-        background: "linear-gradient(145deg, rgba(16, 22, 38, 0.7), rgba(8, 10, 16, 0.95))",
-        borderColor: "rgba(255,255,255,0.1)",
-        boxShadow: "inset 0 1px 1px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.3)"
+    <div
+      className="portrait-skill-chip relative flex items-center justify-between gap-2 rounded-lg border border-white/10 transition-[transform,border-color] duration-200 ease-out group/skill hover:-translate-y-0.5 active:scale-[0.97] hover:border-white/25"
+      style={{
+        background: "rgba(10, 14, 24, 0.78)",
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3)",
       }}
     >
-      {/* Skill specific hover glow behind the chip */}
-      <div 
-        className="absolute inset-0 rounded-[10px] opacity-0 group-hover/skill:opacity-20 group-active/skill:opacity-30 transition-opacity duration-300 pointer-events-none blur-md"
-        style={{ backgroundColor: glowColor }}
-      />
-
-      {/* Sharp Logo Container with Orbiting Ring */}
-      <div 
-        className="relative flex items-center justify-center shrink-0 rounded-[8px] overflow-hidden bg-[#0c101a] w-[28px] h-[28px] sm:w-[34px] sm:h-[34px]"
-        style={{ transform: "translateZ(15px)" }}
-      >
-        {/* The spinning conic gradient border (Around Animation) */}
-        <motion.div 
-          animate={{ rotate: 360 }}
-          transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-          className="absolute w-[200%] h-[200%] opacity-80 group-hover/skill:opacity-100 group-active/skill:opacity-100 transition-opacity duration-300"
-          style={{
-             background: `conic-gradient(from 0deg, transparent 0%, transparent 60%, ${glowColor} 100%)`
-          }}
-        />
-        
-        {/* Inner dark rectangle to mask the center, leaving border */}
-        <div className="absolute inset-[1.5px] rounded-[6.5px] bg-[#0c101a] z-0" />
-
-        <motion.div
-          whileHover={{ rotate: 360 }}
-          whileTap={{ scale: 0.9 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          className="relative z-10 flex items-center justify-center w-full h-full"
+      <div className="flex items-center gap-2 min-w-0">
+        {/* Sharp Logo Container with GPU-composited Orbiting Ring */}
+        <div
+          className="relative flex items-center justify-center shrink-0 rounded-[5px] overflow-hidden bg-[#0a0e17] w-[22px] h-[22px]"
+          style={{ contain: "layout paint" }}
         >
-          <skill.icon 
-            size={isSingle ? 20 : 16} 
-            color="white" 
-            className="drop-shadow-[0_0_2px_rgba(255,255,255,0.8)] scale-75 sm:scale-100" 
+          <div
+            className="skill-orbit-ring absolute w-[200%] h-[200%] opacity-85 group-hover/skill:opacity-100 transition-opacity duration-200 pointer-events-none"
+            style={{
+              background: `conic-gradient(from 0deg, transparent 0%, transparent 60%, ${accentColor} 100%)`,
+            }}
           />
-        </motion.div>
+
+          <div className="absolute inset-[1.5px] rounded-[4px] bg-[#0a0e17] z-0" />
+
+          <div className="relative z-10 flex items-center justify-center w-full h-full transition-transform duration-[600ms] ease-in-out group-hover/skill:rotate-[360deg] group-active/skill:scale-90">
+            <skill.icon size={12} color="white" />
+          </div>
+        </div>
+
+        <span className="text-[11.5px] font-medium text-gray-200 group-hover/skill:text-white transition-colors duration-200 truncate">
+          {skill.name}
+        </span>
       </div>
-      
-      {!isSingle && (
-        <span 
-          className="text-[10px] sm:text-[12px] md:text-[12.5px] font-semibold text-gray-300 group-hover/skill:text-white group-active/skill:text-white transition-colors max-sm:tracking-tight max-sm:text-center max-sm:-mx-1 max-sm:truncate sm:truncate"
-          style={{ transform: "translateZ(10px)", maxWidth: "100%" }}
-        >
-          {skill.name}
+
+      {role && (
+        <span className="font-mono text-[9.5px] tracking-wide text-slate-400/75 group-hover/skill:text-cyan-300/80 transition-colors duration-200 shrink-0">
+          {role}
         </span>
       )}
-      {isSingle && (
-        <span 
-          className="text-[11px] sm:text-[14px] font-bold text-gray-200 group-hover/skill:text-white group-active/skill:text-white transition-colors max-sm:tracking-tight max-sm:text-center max-sm:-mx-1 max-sm:truncate sm:truncate ml-0 mt-1 sm:ml-2 sm:mt-0"
-          style={{ transform: "translateZ(10px)", maxWidth: "100%" }}
-        >
-          {skill.name}
-        </span>
-      )}
-    </motion.div>
+    </div>
   );
 }

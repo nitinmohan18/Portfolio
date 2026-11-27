@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { motion, AnimatePresence, useInView } from "framer-motion";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import {
   Brain,
   Code,
@@ -92,17 +92,17 @@ const colorMap: Record<
     iconBox:
       "border-blue-400/38 bg-gradient-to-br from-blue-900/55 via-blue-950/80 to-[#020a18]",
     iconGlow:
-      "shadow-[0_0_30px_rgba(59,130,246,0.38),0_0_65px_rgba(59,130,246,0.12)]",
+      "shadow-[0_8px_20px_rgba(0,0,0,0.65)]",
     iconGlowHover:
-      "group-hover:shadow-[0_0_40px_rgba(59,130,246,0.5),0_0_80px_rgba(59,130,246,0.17)] group-active:shadow-[0_0_40px_rgba(59,130,246,0.5),0_0_80px_rgba(59,130,246,0.17)]",
+      "",
     iconText: "text-blue-400",
     cardBg:
-      "bg-[linear-gradient(145deg,#0d111a_0%,#02040a_100%)] border-white/[0.05] shadow-[inset_0_1px_2px_rgba(255,255,255,0.1),inset_0_-2px_6px_rgba(0,0,0,0.8),0_10px_30px_rgba(0,0,0,0.8)]",
+      "bg-[linear-gradient(145deg,#0d111a_0%,#02040a_100%)] border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),0_10px_28px_rgba(0,0,0,0.75)]",
     cardHover:
-      "hover:-translate-y-1 hover:border-white/[0.15] hover:shadow-[inset_0_2px_4px_rgba(255,255,255,0.15),inset_0_-4px_10px_rgba(0,0,0,1),0_20px_50px_rgba(59,130,246,0.15),0_0_30px_rgba(59,130,246,0.05)]",
-    badge: "relative bg-[#020612] border-blue-500/20 shadow-[0_4px_12px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.05),inset_0_0_20px_rgba(59,130,246,0.15)] text-blue-300",
+      "hover:-translate-y-0.5 hover:border-white/[0.16]",
+    badge: "relative bg-[#020612] border-blue-500/20 text-blue-300",
     arrowRing:
-      "hover:border-blue-400/60 hover:shadow-[0_10px_25px_rgba(59,130,246,0.4),0_2px_10px_rgba(59,130,246,0.5),inset_0_2px_3px_rgba(255,255,255,0.3),inset_0_-4px_8px_rgba(0,0,0,0.9)]",
+      "hover:border-blue-400/45",
     arrowText: "text-blue-300",
     dotClass: "bg-blue-400",
     dotGlow: "shadow-[0_0_6px_2px_rgba(59,130,246,0.6)]",
@@ -114,17 +114,17 @@ const colorMap: Record<
     iconBox:
       "border-purple-400/38 bg-gradient-to-br from-purple-900/55 via-purple-950/80 to-[#060115]",
     iconGlow:
-      "shadow-[0_0_30px_rgba(168,85,247,0.38),0_0_65px_rgba(168,85,247,0.12)]",
+      "shadow-[0_8px_20px_rgba(0,0,0,0.65)]",
     iconGlowHover:
-      "group-hover:shadow-[0_0_40px_rgba(168,85,247,0.5),0_0_80px_rgba(168,85,247,0.17)] group-active:shadow-[0_0_40px_rgba(168,85,247,0.5),0_0_80px_rgba(168,85,247,0.17)]",
+      "",
     iconText: "text-purple-400",
     cardBg:
-      "bg-[linear-gradient(145deg,#120b1a_0%,#04020a_100%)] border-white/[0.05] shadow-[inset_0_1px_2px_rgba(255,255,255,0.1),inset_0_-2px_6px_rgba(0,0,0,0.8),0_10px_30px_rgba(0,0,0,0.8)]",
+      "bg-[linear-gradient(145deg,#120b1a_0%,#04020a_100%)] border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),0_10px_28px_rgba(0,0,0,0.75)]",
     cardHover:
-      "hover:-translate-y-1 hover:border-white/[0.15] hover:shadow-[inset_0_2px_4px_rgba(255,255,255,0.15),inset_0_-4px_10px_rgba(0,0,0,1),0_20px_50px_rgba(168,85,247,0.15),0_0_30px_rgba(168,85,247,0.05)] active:-translate-y-1 active:border-white/[0.15] active:shadow-[inset_0_2px_4px_rgba(255,255,255,0.15),inset_0_-4px_10px_rgba(0,0,0,1),0_20px_50px_rgba(168,85,247,0.15),0_0_30px_rgba(168,85,247,0.05)]",
-    badge: "relative bg-[#050210] border-purple-500/20 shadow-[0_4px_12px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.05),inset_0_0_20px_rgba(168,85,247,0.15)] text-purple-300",
+      "hover:-translate-y-0.5 hover:border-white/[0.16]",
+    badge: "relative bg-[#050210] border-purple-500/20 text-purple-300",
     arrowRing:
-      "hover:border-purple-400/60 hover:shadow-[0_10px_25px_rgba(168,85,247,0.4),0_2px_10px_rgba(168,85,247,0.5),inset_0_2px_3px_rgba(255,255,255,0.3),inset_0_-4px_8px_rgba(0,0,0,0.9)] active:border-purple-400/60 active:shadow-[0_10px_25px_rgba(168,85,247,0.4),0_2px_10px_rgba(168,85,247,0.5),inset_0_2px_3px_rgba(255,255,255,0.3),inset_0_-4px_8px_rgba(0,0,0,0.9)]",
+      "hover:border-purple-400/45",
     arrowText: "text-purple-300",
     dotClass: "bg-emerald-400",
     dotGlow: "shadow-[0_0_6px_2px_rgba(52,211,153,0.6)]",
@@ -136,17 +136,17 @@ const colorMap: Record<
     iconBox:
       "border-cyan-400/38 bg-gradient-to-br from-cyan-900/55 via-cyan-950/80 to-[#010a0d]",
     iconGlow:
-      "shadow-[0_0_30px_rgba(6,182,212,0.38),0_0_65px_rgba(6,182,212,0.12)]",
+      "shadow-[0_8px_20px_rgba(0,0,0,0.65)]",
     iconGlowHover:
-      "group-hover:shadow-[0_0_40px_rgba(6,182,212,0.5),0_0_80px_rgba(6,182,212,0.17)] group-active:shadow-[0_0_40px_rgba(6,182,212,0.5),0_0_80px_rgba(6,182,212,0.17)]",
+      "",
     iconText: "text-cyan-400",
     cardBg:
-      "bg-[linear-gradient(145deg,#0a1518_0%,#02070a_100%)] border-white/[0.05] shadow-[inset_0_1px_2px_rgba(255,255,255,0.1),inset_0_-2px_6px_rgba(0,0,0,0.8),0_10px_30px_rgba(0,0,0,0.8)]",
+      "bg-[linear-gradient(145deg,#0a1518_0%,#02070a_100%)] border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),0_10px_28px_rgba(0,0,0,0.75)]",
     cardHover:
-      "hover:-translate-y-1 hover:border-white/[0.15] hover:shadow-[inset_0_2px_4px_rgba(255,255,255,0.15),inset_0_-4px_10px_rgba(0,0,0,1),0_20px_50px_rgba(6,182,212,0.15),0_0_30px_rgba(6,182,212,0.05)] active:-translate-y-1 active:border-white/[0.15] active:shadow-[inset_0_2px_4px_rgba(255,255,255,0.15),inset_0_-4px_10px_rgba(0,0,0,1),0_20px_50px_rgba(6,182,212,0.15),0_0_30px_rgba(6,182,212,0.05)]",
-    badge: "relative bg-[#01080a] border-cyan-500/20 shadow-[0_4px_12px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.05),inset_0_0_20px_rgba(6,182,212,0.15)] text-cyan-300",
+      "hover:-translate-y-0.5 hover:border-white/[0.16]",
+    badge: "relative bg-[#01080a] border-cyan-500/20 text-cyan-300",
     arrowRing:
-      "hover:border-cyan-400/60 hover:shadow-[0_10px_25px_rgba(6,182,212,0.4),0_2px_10px_rgba(6,182,212,0.5),inset_0_2px_3px_rgba(255,255,255,0.3),inset_0_-4px_8px_rgba(0,0,0,0.9)] active:border-cyan-400/60 active:shadow-[0_10px_25px_rgba(6,182,212,0.4),0_2px_10px_rgba(6,182,212,0.5),inset_0_2px_3px_rgba(255,255,255,0.3),inset_0_-4px_8px_rgba(0,0,0,0.9)]",
+      "hover:border-cyan-400/45",
     arrowText: "text-cyan-300",
     dotClass: "bg-emerald-400",
     dotGlow: "shadow-[0_0_6px_2px_rgba(52,211,153,0.6)]",
@@ -157,23 +157,22 @@ const colorMap: Record<
 /* ─────────────────────────────────────────────
    Animation Variants
 ───────────────────────────────────────────── */
-const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const sectionStagger = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.15, delayChildren: 0.1 },
+    transition: { staggerChildren: 0.07, delayChildren: 0.04 },
   },
 };
 
 const fadeBlur = {
-  hidden: { opacity: 0, y: 22, filter: "blur(8px)" },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.75, ease: EASE },
+    transition: { duration: 0.4, ease: EASE },
   },
 };
 
@@ -182,18 +181,17 @@ const timelineDraw = {
   visible: {
     scaleY: 1,
     opacity: 1,
-    transition: { duration: 1.5, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+    transition: { duration: 0.65, ease: EASE },
   },
 };
 
 const cardUp = {
-  hidden: { opacity: 0, y: 40, scale: 0.96, filter: "blur(8px)" },
+  hidden: { opacity: 0, y: 20, scale: 0.98 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, ease: EASE },
+    transition: { duration: 0.42, ease: EASE },
   },
 };
 
@@ -242,8 +240,7 @@ const FloatingIcon = ({
         <span className="absolute bottom-0 right-0 w-[12px] h-[12px] border-b-[2px] border-r-[2px] border-white/10 rounded-br-[16px]" />
         
         <div
-          className={`relative z-10 ${c.iconText} drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]
-            group-hover:scale-110 group-hover:drop-shadow-[0_0_14px_currentColor] group-active:scale-110 group-active:drop-shadow-[0_0_14px_currentColor] transition-all duration-500`}
+          className={`relative z-10 ${c.iconText} transition-transform duration-300 group-hover:scale-105`}
         >
           {children}
         </div>
@@ -280,7 +277,7 @@ const ArrowBtn = ({ color }: { color: ColorKey }) => {
       <ArrowRight
         size={22}
         strokeWidth={1.75}
-        className={`relative z-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] transition-transform duration-500 group-hover:translate-x-1 group-active:translate-x-1 group-hover:drop-shadow-[0_0_12px_currentColor] group-active:drop-shadow-[0_0_12px_currentColor] ${c.arrowText}`}
+        className={`relative z-10 transition-transform duration-300 group-hover:translate-x-1 ${c.arrowText}`}
       />
     </motion.button>
   );
@@ -395,19 +392,24 @@ const FilterTabs = ({
 ───────────────────────────────────────────── */
 const TimelinePulse = () => (
   <motion.div
-    className="absolute left-1/2 -translate-x-1/2 w-[2px] h-[120px] rounded-full"
-    style={{
-      background: "linear-gradient(to bottom, transparent, rgba(96, 165, 250, 1), transparent)",
-      boxShadow: "0 0 15px 2px rgba(96, 165, 250, 0.6), 0 0 30px rgba(167, 139, 250, 0.4)"
-    }}
-    initial={{ top: "-20%" }}
-    animate={{ top: "120%" }}
+    className="absolute inset-0 pointer-events-none"
+    style={{ willChange: "transform" }}
+    initial={{ y: "-25%" }}
+    animate={{ y: "100%" }}
     transition={{
-      duration: 3,
+      duration: 3.2,
       repeat: Infinity,
       ease: "linear",
     }}
-  />
+  >
+    <div
+      className="mx-auto w-[2px] h-[100px] rounded-full"
+      style={{
+        background: "linear-gradient(to bottom, transparent, rgba(96, 165, 250, 0.95), transparent)",
+        boxShadow: "0 0 10px rgba(96, 165, 250, 0.5)",
+      }}
+    />
+  </motion.div>
 );
 
 /* ─────────────────────────────────────────────
@@ -416,7 +418,8 @@ const TimelinePulse = () => (
 export default function Certifications() {
   const [filter, setFilter] = useState<FilterType>("all");
   const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-80px" });
+  const isInView = useInView(sectionRef, { once: true, amount: 0.12 });
+  const shouldReduceMotion = useReducedMotion();
 
   const filtered = certificationsData.filter((c) => {
     if (filter === "all") return true;
@@ -449,10 +452,7 @@ export default function Certifications() {
               transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
             />
             <span
-              className="font-mono text-[14px] font-bold uppercase tracking-[0.35em]
-                text-indigo-400
-                drop-shadow-[0_0_20px_rgba(99,102,241,0.9)]
-                [text-shadow:0_0_30px_rgba(99,102,241,0.5),0_0_60px_rgba(99,102,241,0.2)]"
+              className="font-mono text-[14px] font-bold uppercase tracking-[0.35em] text-indigo-400"
             >
               CERTIFICATIONS
             </span>
@@ -467,10 +467,9 @@ export default function Certifications() {
           {/* Headline */}
           <motion.h2
             variants={fadeBlur}
-            className="font-display text-[clamp(2.8rem,5.5vw,4.6rem)] max-sm:text-[2rem] font-bold leading-[1.08] text-white max-sm:!mb-[8px] mb-5 tracking-tight
-              drop-shadow-[0_0_40px_rgba(255,255,255,0.06)] relative -translate-y-10 max-sm:left-0 -left-[9.6px] sm:pt-[24px]"
+            className="font-display text-[clamp(2.8rem,5.5vw,4.6rem)] max-sm:text-[2rem] font-bold leading-[1.08] text-white max-sm:!mb-[8px] mb-5 tracking-tight relative -translate-y-10 max-sm:left-0 -left-[9.6px] sm:pt-[24px]"
           >
-            Pursuit of <span className="font-serif italic font-medium bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 drop-shadow-[0_0_24px_rgba(99,102,241,0.4)] animate-[certShimmer_6s_ease-in-out_infinite]" style={{ backgroundSize: "200% auto" }}>Excellence</span>
+            Pursuit of <span className="font-serif italic font-medium bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">Excellence</span>
           </motion.h2>
 
           {/* Subtext */}
@@ -513,7 +512,7 @@ export default function Certifications() {
               hidden: { opacity: 0 },
               visible: {
                 opacity: 1,
-                transition: { staggerChildren: 0.35, delayChildren: 0.2 },
+                transition: { staggerChildren: 0.1, delayChildren: 0.08 },
               },
             }}
           >
@@ -525,9 +524,11 @@ export default function Certifications() {
               className="absolute left-[-20px] md:left-[-30px] top-[40px] bottom-[40px] w-[6px] block z-0"
             >
               <div className="absolute inset-0 bg-[#050810] border border-white/10 shadow-[inset_0_2px_4px_rgba(0,0,0,1)] rounded-full" />
-              <div className="absolute inset-0 overflow-hidden rounded-full">
-                <TimelinePulse />
-              </div>
+              {!shouldReduceMotion && (
+                <div className="absolute inset-0 overflow-hidden rounded-full">
+                  <TimelinePulse />
+                </div>
+              )}
             </motion.div>
 
             <AnimatePresence mode="popLayout">
@@ -543,9 +544,8 @@ export default function Certifications() {
                   variants={cardUp}
                   exit={{
                     opacity: 0,
-                    scale: 0.96,
-                    filter: "blur(6px)",
-                    transition: { duration: 0.25 },
+                    scale: 0.97,
+                    transition: { duration: 0.2 },
                   }}
                   className="relative w-full"
                 >
@@ -624,18 +624,6 @@ export default function Certifications() {
                       p-8 md:py-10 md:pl-8 md:pr-12 gap-8 md:gap-10
                       ${c.cardBg} ${c.cardHover}`}
                   >
-                    {/* Card Flash Glow on Entry */}
-                    <motion.div
-                      className={`absolute inset-0 ${c.pulseColor} mix-blend-screen pointer-events-none blur-3xl`}
-                      initial={{ opacity: 0 }}
-                      variants={{
-                        visible: {
-                          opacity: [0, 0.8, 0],
-                          transition: { duration: 1.2, times: [0, 0.2, 1], ease: EASE },
-                        }
-                      }}
-                    />
-
                     {/* Top-edge highlight */}
                     <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-white/[0.3] to-transparent rounded-t-[22px]" />
                     <div className="absolute inset-0 rounded-[22px] bg-[linear-gradient(135deg,rgba(255,255,255,0.05)_0%,transparent_100%)] pointer-events-none" />

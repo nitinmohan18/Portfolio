@@ -82,20 +82,18 @@ export default function HeroContent({ isVisible = true }: HeroContentProps) {
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
-          filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8)) drop-shadow(0px 0px 6px rgba(34,211,238,0.4));
         }
         .hey-diamond {
           font-size: 12px;
           color: #22d3ee;
           animation: diamondPulse 2s ease-in-out infinite;
-          text-shadow: 0 0 4px rgba(34, 211, 238, 0.2);
         }
         .hey-diamond:last-of-type {
           animation-delay: 1s;
         }
         @keyframes diamondPulse {
-          0%, 100% { opacity: 0.3; transform: scale(0.9); filter: drop-shadow(0 0 0px rgba(34,211,238,0)); }
-          50%       { opacity: 0.6;  transform: scale(1.05); filter: drop-shadow(0 0 3px rgba(34,211,238,0.25)); }
+          0%, 100% { opacity: 0.35; transform: scale(0.9); }
+          50%       { opacity: 0.7;  transform: scale(1.05); }
         }
         .hey-line-left {
           width: 40px;
@@ -126,11 +124,9 @@ export default function HeroContent({ isVisible = true }: HeroContentProps) {
         @keyframes floatCyan {
           0%, 100% { 
             transform: translateY(0);
-            text-shadow: 0 0 20px rgba(34,211,238,0);
           }
           50% { 
             transform: translateY(-3px);
-            text-shadow: 0 0 30px rgba(34,211,238,0.35);
           }
         }
         .name-first {
@@ -154,14 +150,15 @@ export default function HeroContent({ isVisible = true }: HeroContentProps) {
         }
         @media (max-width: 768px) {
           .stat-card-wrapper {
-            margin-top: 40px;
+            margin-top: 24px;
             grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
+            gap: 10px;
           }
         }
         @media (max-width: 480px) {
           .stat-card-wrapper {
-            grid-template-columns: repeat(1, 1fr);
+            margin-top: 18px;
+            grid-template-columns: repeat(2, 1fr);
             gap: 8px;
           }
         }
@@ -190,60 +187,68 @@ export default function HeroContent({ isVisible = true }: HeroContentProps) {
           box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
           pointer-events: none;
         }
-        @media (max-width: 480px) {
+        @media (max-width: 640px) {
           .stat-card {
-            padding: 14px 12px;
+            padding: 11px 10px;
+            border-radius: 12px;
+            backdrop-filter: none;
+            background: linear-gradient(165deg, rgba(22, 30, 48, 0.92), rgba(9, 13, 22, 0.96));
+          }
+          .stat-card-icon-box {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            margin-bottom: 7px;
+          }
+          .stat-card-icon-box svg {
+            width: 13px;
+            height: 13px;
+          }
+          .stat-card-label {
+            font-size: 7px;
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+          }
+          .stat-card-title {
+            font-size: 11.5px;
+            line-height: 1.28;
+            margin-bottom: 3px;
+          }
+          .stat-card-subtitle {
+            font-size: 9.5px;
+            line-height: 1.35;
+          }
+          .stat-card-special {
+            margin-top: 5px;
           }
         }
         @media (hover: hover) and (pointer: fine) {
           .stat-card:hover {
-            transform: translateY(-6px) scale(1.02);
+            transform: translateY(-4px) scale(1.015);
             background: linear-gradient(165deg, rgba(40, 50, 80, 0.5), rgba(15, 20, 35, 0.9));
             border-color: var(--hover-border);
-            border-top: 1px solid rgba(255,255,255,0.25);
+            border-top: 1px solid rgba(255,255,255,0.22);
             box-shadow: 
-              inset 0 1px 2px rgba(255, 255, 255, 0.2), 
+              inset 0 1px 2px rgba(255, 255, 255, 0.16), 
               inset 0 -5px 15px rgba(0, 0, 0, 0.8), 
-              0 16px 32px -6px rgba(0, 0, 0, 0.8), 
-              0 0 25px var(--hover-glow);
-            transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+              0 14px 28px -6px rgba(0, 0, 0, 0.8);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
           }
           .stat-card:hover .stat-card-top-line {
             transform: scaleX(1);
             opacity: 1;
-            transition: all 0.4s ease;
+            transition: all 0.35s ease;
           }
           .stat-card:hover .stat-card-icon-box {
             background: var(--icon-bg-hover);
             border-color: var(--icon-border-hover);
-            transform: scale(1.1) rotate(-5deg);
-            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25), inset 0 -2px 4px rgba(0, 0, 0, 0.6), 0 6px 12px rgba(0, 0, 0, 0.4);
-            transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+            transform: scale(1.06);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
           }
         }
         .stat-card:active {
-          transform: translateY(1px) scale(0.98);
-          background: linear-gradient(165deg, rgba(40, 50, 80, 0.5), rgba(15, 20, 35, 0.9));
-          border-color: var(--hover-border);
-          border-top: 1px solid rgba(255,255,255,0.25);
-          box-shadow: 
-            inset 0 1px 2px rgba(255, 255, 255, 0.2), 
-            inset 0 4px 12px rgba(0, 0, 0, 0.8), 
-            0 8px 16px -6px rgba(0, 0, 0, 0.8), 
-            0 0 20px var(--hover-glow);
-          transition: all 0.1s ease;
-        }
-        .stat-card:active .stat-card-top-line {
-          transform: scaleX(1);
-          opacity: 1;
-          transition: all 0.1s ease;
-        }
-        .stat-card:active .stat-card-icon-box {
-          background: var(--icon-bg-hover);
-          border-color: var(--icon-border-hover);
-          transform: scale(1.05) rotate(-3deg);
-          box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25), inset 0 -2px 4px rgba(0, 0, 0, 0.6), 0 4px 8px rgba(0, 0, 0, 0.4);
-          transition: all 0.1s ease;
+          transform: translateY(1px) scale(0.985);
+          transition: transform 0.1s ease;
         }
         .stat-card-top-line {
           position: absolute;

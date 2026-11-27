@@ -319,7 +319,7 @@ export default function Navbar() {
                 {/* Realistic Curved Top Glass Reflection */}
                 <div className="absolute inset-x-1 top-1 h-[35%] bg-gradient-to-b from-white/[0.12] to-transparent rounded-t-[6px] opacity-90 pointer-events-none" />
                 
-                <div className="flex items-center nm-logo drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] group-hover:drop-shadow-[0_0_8px_rgba(34,211,238,0.6)] transition-all duration-300 relative z-10">
+                <div className="flex items-center nm-logo relative z-10">
                   <span>{profile.initials[0]}</span>
                   <span>{profile.initials[1]}</span>
                 </div>
@@ -356,7 +356,6 @@ export default function Navbar() {
                   )}
                   style={{ 
                     ...(isActive ? { 
-                      textShadow: '0 0 12px rgba(125,211,252,0.8), 0 0 24px rgba(125,211,252,0.4)',
                       fontWeight: 700
                     } : {}),
                     fontSize: "clamp(10px, 0.85vw, 13px)"
@@ -463,10 +462,10 @@ export default function Navbar() {
                   onClick={() => handleNav(item.href)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "text-[24px] font-[600] tracking-[3px] uppercase transition-all duration-300",
+                    "text-[24px] font-[600] tracking-[3px] uppercase transition-colors duration-300",
                     isActive
-                      ? "text-[#7DD3FC] drop-shadow-[0_0_16px_rgba(125,211,252,0.8)] scale-105"
-                      : "text-[rgba(180,195,220,0.8)] hover:text-[#22d3ee] hover:drop-shadow-[0_0_20px_rgba(34,211,238,0.4)]"
+                      ? "text-[#7DD3FC]"
+                      : "text-[rgba(180,195,220,0.8)] hover:text-[#22d3ee]"
                   )}
                 >
                   {item.label}

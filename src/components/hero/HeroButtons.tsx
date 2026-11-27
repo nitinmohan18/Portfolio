@@ -98,23 +98,20 @@ export default function HeroButtons() {
           pointer-events: none;
         }
         .btn-primary .arrow-icon {
-          transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
           color: #22d3ee;
-          filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.45));
         }
         @media (hover: hover) and (pointer: fine) {
           .btn-primary:hover {
-            border-color: rgba(34, 211, 238, 0.40);
-            box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.15), inset 0 -3px 8px rgba(0, 0, 0, 0.8), 0 12px 25px -5px rgba(0, 0, 0, 0.6), 0 0 12px rgba(34, 211, 238, 0.15);
-            transform: translateY(-4px) scale(1.02);
-            text-shadow: 0 0 4px rgba(34, 211, 238, 0.30);
+            border-color: rgba(34, 211, 238, 0.35);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.14), inset 0 -3px 8px rgba(0, 0, 0, 0.8), 0 10px 20px -5px rgba(0, 0, 0, 0.6);
+            transform: translateY(-2px);
           }
           .btn-primary:hover::before {
             transform: translateX(200%) skewX(-15deg);
           }
           .btn-primary:hover .arrow-icon {
-            transform: translateX(5px) scale(1.1);
-            filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.75));
+            transform: translateX(4px);
           }
         }
         .btn-primary:active {
@@ -179,45 +176,33 @@ export default function HeroButtons() {
         }
         .btn-secondary .mail-icon,
         .btn-secondary svg {
-          transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
-          filter: drop-shadow(0 0 2px rgba(34, 211, 238, 0.3));
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
         @media (hover: hover) and (pointer: fine) {
           .btn-secondary:hover {
-            background: linear-gradient(180deg, rgba(34, 211, 238, 0.12) 0%, rgba(34, 211, 238, 0.04) 100%);
-            border-top: 1px solid rgba(34, 211, 238, 0.6);
-            box-shadow: 
-              inset 0 1px 2px rgba(255, 255, 255, 0.25), 
-              inset 0 -4px 10px rgba(34, 211, 238, 0.15), 
-              0 12px 24px -4px rgba(0, 0, 0, 0.7), 
-              0 0 20px rgba(34, 211, 238, 0.2);
-            transform: translateY(-4px) scale(1.02);
-            text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
+            background: linear-gradient(180deg, rgba(34, 211, 238, 0.1) 0%, rgba(34, 211, 238, 0.03) 100%);
+            border-top: 1px solid rgba(34, 211, 238, 0.45);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 10px 20px -4px rgba(0, 0, 0, 0.7);
+            transform: translateY(-2px);
           }
           .btn-secondary:hover::before {
             transform: translateX(200%) skewX(-15deg);
           }
           .btn-secondary:hover .mail-icon,
           .btn-secondary:hover svg {
-            transform: rotate(15deg) scale(1.1);
-            filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
+            transform: rotate(10deg) scale(1.06);
           }
         }
         .btn-secondary:active {
-          transform: translateY(2px) scale(0.98);
-          background: linear-gradient(180deg, rgba(34, 211, 238, 0.12) 0%, rgba(34, 211, 238, 0.04) 100%);
-          border-top: 1px solid rgba(34, 211, 238, 0.6);
-          box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0,0,0,0.4), 0 8px 16px -4px rgba(0, 0, 0, 0.7), 0 0 15px rgba(34, 211, 238, 0.15);
-          text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
-          transition: all 0.1s ease;
+          transform: translateY(1px) scale(0.985);
+          transition: transform 0.1s ease;
         }
         .btn-secondary:active::before {
           transform: translateX(200%) skewX(-15deg);
         }
         .btn-secondary:active .mail-icon,
         .btn-secondary:active svg {
-          transform: rotate(15deg) scale(1.1);
-          filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
+          transform: scale(0.98);
         }
 
         @media (max-width: 640px) {

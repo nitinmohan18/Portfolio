@@ -32,6 +32,50 @@ const HYPER_LEARNING_TECH_REPO: GithubRepo = {
   fork: false,
 };
 
+const HACKATHON_REPO: GithubRepo = {
+  id: 8881235,
+  name: "HyperLearningTech-Hackathon",
+  full_name: "nitinmohan18/HyperLearningTech-Hackathon",
+  html_url: "https://github.com/nitinmohan18/HyperLearningTech-Hackathon",
+  description: "Full-stack web application and registration platform for the Winter Hackathon '26 — Build. Prove. Earn.",
+  homepage: "https://hackathon.hyperlearningtech.in",
+  stargazers_count: 1,
+  forks_count: 0,
+  language: "TypeScript",
+  topics: ["nextjs", "react", "typescript", "tailwindcss"],
+  updated_at: new Date().toISOString(),
+  created_at: new Date().toISOString(),
+  pushed_at: new Date().toISOString(),
+  owner: {
+    login: "nitinmohan18",
+    avatar_url: "https://github.com/nitinmohan18.png",
+    html_url: "https://github.com/nitinmohan18",
+  },
+  fork: false,
+};
+
+const MUSIC_PLAYER_REPO: GithubRepo = {
+  id: 8881236,
+  name: "music-player",
+  full_name: "nitinmohan18/music-player",
+  html_url: "https://github.com/nitinmohan18/music-player",
+  description: "Production-grade Android music player & 320kbps offline downloader built with React Native, Expo Router, and DES-ECB stream decryption.",
+  homepage: "",
+  stargazers_count: 1,
+  forks_count: 0,
+  language: "TypeScript",
+  topics: ["react", "typescript"],
+  updated_at: new Date().toISOString(),
+  created_at: new Date().toISOString(),
+  pushed_at: new Date().toISOString(),
+  owner: {
+    login: "nitinmohan18",
+    avatar_url: "https://github.com/nitinmohan18.png",
+    html_url: "https://github.com/nitinmohan18",
+  },
+  fork: false,
+};
+
 const FALLBACK_REPOS: GithubRepo[] = [
   {
     id: 11111,
@@ -97,6 +141,8 @@ const FALLBACK_REPOS: GithubRepo[] = [
     },
     fork: false,
   },
+  HACKATHON_REPO,
+  MUSIC_PLAYER_REPO,
 ];
 
 export async function getGithubUser(): Promise<GithubUser | null> {
@@ -125,10 +171,16 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
       repos = FALLBACK_REPOS;
     }
 
-    // Ensure hyperlearningtech is present
+    // Ensure hyperlearningtech, hackathon, and music-player are present
     const hasHyper = repos.some(r => r.name.toLowerCase() === "hyperlearningtech");
     if (!hasHyper) {
       repos.push(HYPER_LEARNING_TECH_REPO);
+    }
+    if (!repos.some(r => r.name.toLowerCase() === "hyperlearningtech-hackathon")) {
+      repos.push(HACKATHON_REPO);
+    }
+    if (!repos.some(r => r.name.toLowerCase() === "music-player")) {
+      repos.push(MUSIC_PLAYER_REPO);
     }
     
     // Apply overrides for specific projects
@@ -159,10 +211,30 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
           homepage: repo.homepage || "https://www.hyperlearningtech.in/"
         };
       }
+      if (repo.name.toLowerCase() === "hyperlearningtech-hackathon") {
+        return {
+          ...repo,
+          description: repo.description || HACKATHON_REPO.description,
+          homepage: repo.homepage
+            ? (repo.homepage.startsWith("http") ? repo.homepage : `https://${repo.homepage}`)
+            : HACKATHON_REPO.homepage,
+          topics: repo.topics?.length ? repo.topics : HACKATHON_REPO.topics,
+        };
+      }
+      if (repo.name.toLowerCase() === "music-player") {
+        return {
+          ...repo,
+          description: repo.description || MUSIC_PLAYER_REPO.description,
+          topics: repo.topics?.length ? repo.topics : MUSIC_PLAYER_REPO.topics,
+        };
+      }
       return repo;
     });
 
-    const sortedRepos = repos.filter((r) => (!r.fork || r.name.toLowerCase() === "hyperlearningtech") && r.name.toLowerCase() !== "nitinmohan18").sort(
+    const sortedRepos = repos.filter((r) => {
+      const lower = r.name.toLowerCase();
+      return (!r.fork || lower === "hyperlearningtech") && lower !== "nitinmohan18" && lower !== "skillpluse";
+    }).sort(
       (a, b) => b.stargazers_count - a.stargazers_count
     );
 
