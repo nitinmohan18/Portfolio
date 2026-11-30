@@ -9,6 +9,7 @@ interface SectionWrapperProps extends HTMLAttributes<HTMLElement> {
   className?: string;
   innerClassName?: string;
   fullHeight?: boolean;
+  fullWidth?: boolean;
 }
 
 export default function SectionWrapper({
@@ -17,6 +18,7 @@ export default function SectionWrapper({
   className,
   innerClassName,
   fullHeight = false,
+  fullWidth = false,
   ...rest
 }: SectionWrapperProps) {
   return (
@@ -29,7 +31,7 @@ export default function SectionWrapper({
       )}
       {...rest}
     >
-      <div className={cn("container-wide relative z-10", innerClassName)}>{children}</div>
+      <div className={cn(!fullWidth && "container-wide", "relative z-10", innerClassName)}>{children}</div>
     </section>
   );
 }

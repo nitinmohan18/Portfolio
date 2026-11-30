@@ -13,11 +13,11 @@ export default function Projects() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <SectionWrapper id="projects">
+    <SectionWrapper id="projects" fullWidth>
       <div className="flex flex-col items-center gap-4 max-sm:gap-1 sm:gap-6 w-full">
 
         {/* Heading — centered */}
-        <div ref={headerRef} className="flex flex-col items-center text-center gap-4 max-sm:gap-2 max-w-2xl mx-auto">
+        <div ref={headerRef} className="container-wide flex flex-col items-center text-center gap-4 max-sm:gap-2 max-w-2xl mx-auto">
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: -12 }}
             animate={isInView ? { opacity: 1, y: 0 } : undefined}

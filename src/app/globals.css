@@ -268,6 +268,11 @@ section {
   padding: 100px 80px;
 }
 
+#projects {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 #home, .home-section {
   height: 100vh;
   max-height: 100vh;
@@ -361,6 +366,10 @@ section {
   #projects, #skills, #certifications, #contact {
     padding: 72px 12px 48px;
   }
+  #projects {
+    padding-left: 0;
+    padding-right: 0;
+  }
   #home, .home-section {
     padding: 90px 20px 40px;
     height: auto;
@@ -403,6 +412,10 @@ section {
   }
   #projects, #skills, #certifications, #contact {
     padding: 56px 8px 36px;
+  }
+  #projects {
+    padding-left: 0;
+    padding-right: 0;
   }
   #home, .home-section {
     padding: 80px 16px 30px;

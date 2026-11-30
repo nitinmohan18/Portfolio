@@ -12,12 +12,12 @@ const CATEGORY_MAP: Record<string, { label: string; color: string; rgb: string }
   default: { label: "OPEN SOURCE", color: "#34d399", rgb: "52,211,153" },
 };
 
-function getCategory(lang: string | null) {
+export function getCategory(lang: string | null) {
   const key = lang?.toLowerCase() ?? "default";
   return CATEGORY_MAP[key] ?? CATEGORY_MAP.default;
 }
 
-function getProjectBackground(repoName: string): string {
+export function getProjectBackground(repoName: string): string {
   const name = repoName.toLowerCase();
   if (name.includes("hackathon")) {
     return "/images/projects/hackathon-bg.jpg";
