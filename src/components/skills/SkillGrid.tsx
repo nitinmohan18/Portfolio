@@ -1,17 +1,20 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, type Transition } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  animate,
+  motion,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { skillGroups } from "@/data/skills";
 import type { Skill } from "@/data/skills";
 import { cn } from "@/lib/utils";
-
-const CAROUSEL_TRANSITION: Transition = {
-  type: "spring",
-  bounce: 0.14,
-  duration: 0.85,
-};
 
 const categoryMeta: Record<string, { bg: string; tag: string; subtitle: string }> = {
   languages: {
@@ -74,15 +77,123 @@ const skillRoles: Record<string, string> = {
   Django: "MVC",
 };
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
+function offsetOf(i: number, p: number, n: number): number {
+  const m = (((i - p + n / 2) % n) + n) % n;
+  return m - n / 2;
+}
+
+interface PerspectiveSkillItemProps {
+  group: (typeof skillGroups)[number];
+  index: number;
+  total: number;
+  pos: MotionValue<number>;
+  slideWidth: number;
+  rotationStep: number;
+  inactiveScale: number;
+  isActive: boolean;
+  shouldReduceMotion: boolean;
+  onSelect: (index: number) => void;
+}
+
+function PerspectiveSkillItem({
+  group,
+  index,
+  total,
+  pos,
+  slideWidth,
+  rotationStep,
+  inactiveScale,
+  isActive,
+  shouldReduceMotion,
+  onSelect,
+}: PerspectiveSkillItemProps) {
+  const transform = useTransform(pos, (p) => {
+    const d = offsetOf(index, p, total);
+    const x = d * slideWidth - slideWidth / 2;
+    const rotY = shouldReduceMotion ? 0 : -d * rotationStep;
+    const sc = Math.max(inactiveScale, 1 - Math.min(1, Math.abs(d)) * (1 - inactiveScale));
+    return `translate3d(${x}px, -50%, 0) rotateY(${rotY}deg) scale(${sc})`;
+  });
+
+  const zIndex = useTransform(pos, (p) => {
+    const d = Math.abs(offsetOf(index, p, total));
+    return Math.round(100 - d * 10);
+  });
+
+  const opacity = useTransform(pos, (p) => {
+    const d = Math.abs(offsetOf(index, p, total));
+    if (d <= 2.15) return 1;
+    if (d >= 2.75) return 0;
+    return 1 - (d - 2.15) / 0.6;
+  });
+
+  return (
+    <motion.div
+      style={{
+        position: "absolute",
+        left: "50%",
+        top: "50%",
+        width: slideWidth,
+        transform,
+        zIndex,
+        opacity,
+        transformStyle: "preserve-3d",
+        backfaceVisibility: "hidden",
+        WebkitBackfaceVisibility: "hidden",
+        perspective: "1200px",
+        willChange: "transform, opacity",
+      }}
+      className="flex flex-col items-center gap-3"
+    >
+      <div
+        role="button"
+        tabIndex={isActive ? -1 : 0}
+        aria-label={`Show ${group.label}`}
+        aria-current={isActive ? "true" : undefined}
+        onClick={() => {
+          if (!isActive) onSelect(index);
+        }}
+        onKeyDown={(e) => {
+          if (!isActive && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            onSelect(index);
+          }
+        }}
+        className={cn(
+          "aspect-[3/4] w-full text-left",
+          !isActive && "cursor-pointer"
+        )}
+      >
+        <SkillCard group={group} isActive={isActive} />
+      </div>
+
+      <p
+        className={cn(
+          "whitespace-nowrap text-sm font-semibold tracking-wide text-white/95 transition-opacity duration-300",
+          isActive ? "opacity-100" : "opacity-0"
+        )}
+      >
+        {group.label}
+      </p>
+    </motion.div>
+  );
+}
 
 export default function SkillGrid() {
-  const maxIndex = Math.max(0, skillGroups.length - 1);
+  const n = skillGroups.length;
   const [currentIndex, setCurrentIndex] = useState(1);
   const [slideWidth, setSlideWidth] = useState(254);
   const [isMobile, setIsMobile] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isControlHovered, setIsControlHovered] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isVisible = useInView(containerRef, { amount: 0 });
   const shouldReduceMotion = useReducedMotion();
+
+  const pos = useMotionValue(1);
+  const animRef = useRef<ReturnType<typeof animate> | null>(null);
+  const isSteppingRef = useRef(false);
 
   const rotationStep = isMobile ? 44 : 56;
   const inactiveScale = 0.85;
@@ -105,12 +216,55 @@ export default function SkillGrid() {
 
   const selectSlide = useCallback(
     (nextIndex: number) => {
-      if (!skillGroups.length) return;
-      const resolvedIndex = (nextIndex + skillGroups.length) % skillGroups.length;
-      setCurrentIndex(clamp(resolvedIndex, 0, maxIndex));
+      if (!n) return;
+      const cur = pos.get();
+      const targetMod = ((nextIndex % n) + n) % n;
+      const curMod = ((Math.round(cur) % n) + n) % n;
+      const diff = offsetOf(targetMod, curMod, n);
+      const target = Math.round(cur) + diff;
+
+      animRef.current?.stop();
+      isSteppingRef.current = true;
+      animRef.current = animate(pos, target, {
+        type: "spring",
+        stiffness: 260,
+        damping: 28,
+        onComplete: () => {
+          isSteppingRef.current = false;
+        },
+      });
     },
-    [maxIndex]
+    [n, pos]
   );
+
+  const togglePlay = useCallback(() => {
+    setIsPlaying((prev) => {
+      const next = !prev;
+      if (!next) {
+        selectSlide(Math.round(pos.get()));
+      }
+      return next;
+    });
+  }, [pos, selectSlide]);
+
+  // Continuous, smooth left-to-right 3D motion
+  useAnimationFrame((_, delta) => {
+    const clampedDt = Math.min(0.05, delta / 1000);
+    if (
+      isPlaying &&
+      isVisible &&
+      !isControlHovered &&
+      !isTouching &&
+      !isSteppingRef.current &&
+      !shouldReduceMotion &&
+      n > 1
+    ) {
+      // Decreasing pos moves cards smoothly from left to right
+      pos.set(pos.get() - 0.24 * clampedDt);
+    }
+    const idx = ((Math.round(pos.get()) % n) + n) % n;
+    setCurrentIndex((prev) => (prev === idx ? prev : idx));
+  });
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowLeft") {
@@ -123,6 +277,7 @@ export default function SkillGrid() {
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    setIsTouching(true);
     if (e.touches.length === 0) return;
     touchStartRef.current = {
       x: e.touches[0].clientX,
@@ -141,6 +296,7 @@ export default function SkillGrid() {
   };
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    setIsTouching(false);
     if (!touchStartRef.current || e.changedTouches.length === 0) return;
     const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
     const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
@@ -192,6 +348,8 @@ export default function SkillGrid() {
 
   return (
     <div
+      ref={containerRef}
+      data-carousel-visible={isVisible ? "true" : "false"}
       role="region"
       aria-roledescription="carousel"
       aria-label="Skills perspective carousel"
@@ -207,6 +365,9 @@ export default function SkillGrid() {
         .skill-orbit-ring {
           animation: spinOrbit 4s linear infinite;
           will-change: transform;
+        }
+        [data-carousel-visible="false"] .skill-orbit-ring {
+          animation-play-state: paused;
         }
         .portrait-card-content {
           padding: 14px 12px 12px;
@@ -238,71 +399,29 @@ export default function SkillGrid() {
         onPointerCancel={handlePointerUp}
         onWheel={handleWheel}
       >
-        <motion.div
-          className="absolute left-1/2 top-1/2 flex w-fit -translate-y-1/2 items-center"
-          animate={{ x: -(currentIndex * slideWidth + slideWidth / 2) }}
-          transition={shouldReduceMotion ? { duration: 0 } : CAROUSEL_TRANSITION}
-        >
-          {skillGroups.map((group, index) => {
-            const isActive = currentIndex === index;
-
-            return (
-              <div
-                key={group.category}
-                className="shrink-0"
-                style={{ width: slideWidth, perspective: "1200px" }}
-              >
-                <motion.div
-                  className="flex w-full flex-col items-center gap-3 will-change-transform"
-                  animate={{
-                    rotateY: shouldReduceMotion ? 0 : (currentIndex - index) * rotationStep,
-                    scale: isActive ? 1 : inactiveScale,
-                  }}
-                  transition={shouldReduceMotion ? { duration: 0 } : CAROUSEL_TRANSITION}
-                  style={{ transformStyle: "preserve-3d" }}
-                >
-                  <div
-                    role="button"
-                    tabIndex={isActive ? -1 : 0}
-                    aria-label={`Show ${group.label}`}
-                    aria-current={isActive ? "true" : undefined}
-                    onClick={() => {
-                      if (!isActive) selectSlide(index);
-                    }}
-                    onKeyDown={(e) => {
-                      if (!isActive && (e.key === "Enter" || e.key === " ")) {
-                        e.preventDefault();
-                        selectSlide(index);
-                      }
-                    }}
-                    className={cn(
-                      "aspect-[3/4] w-full text-left",
-                      !isActive && "cursor-pointer"
-                    )}
-                  >
-                    <SkillCard group={group} isActive={isActive} />
-                  </div>
-
-                  {/* Category Title Below Card (matching reference) */}
-                  <motion.p
-                    className="whitespace-nowrap text-sm font-semibold tracking-wide text-white/95"
-                    animate={{
-                      opacity: isActive ? 1 : 0,
-                      y: isActive ? 0 : 4,
-                    }}
-                    transition={shouldReduceMotion ? { duration: 0 } : CAROUSEL_TRANSITION}
-                  >
-                    {group.label}
-                  </motion.p>
-                </motion.div>
-              </div>
-            );
-          })}
-        </motion.div>
+        {skillGroups.map((group, index) => (
+          <PerspectiveSkillItem
+            key={group.category}
+            group={group}
+            index={index}
+            total={n}
+            pos={pos}
+            slideWidth={slideWidth}
+            rotationStep={rotationStep}
+            inactiveScale={inactiveScale}
+            isActive={currentIndex === index}
+            shouldReduceMotion={Boolean(shouldReduceMotion)}
+            onSelect={selectSlide}
+          />
+        ))}
       </div>
 
       {/* Carousel Controls: Desktop Dot Dock + Mobile Compact Switcher */}
-      <div className="w-full flex justify-center px-2">
+      <div
+        className="w-full flex justify-center px-2"
+        onMouseEnter={() => setIsControlHovered(true)}
+        onMouseLeave={() => setIsControlHovered(false)}
+      >
         {/* Desktop Control Dock */}
         <div
           className="carousel-controls-bar hidden sm:inline-flex items-center justify-center gap-3 rounded-full border border-white/[0.09] text-slate-300"
@@ -351,6 +470,16 @@ export default function SkillGrid() {
 
           <button
             type="button"
+            aria-label={isPlaying ? "Pause skills carousel" : "Play skills carousel"}
+            aria-pressed={isPlaying}
+            className="inline-flex size-10 items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.03] transition-[transform,background-color,border-color,color] duration-200 hover:border-cyan-400/35 hover:bg-cyan-400/10 hover:text-cyan-300 active:scale-90 cursor-pointer"
+            onClick={togglePlay}
+          >
+            {isPlaying ? <Pause className="size-4" /> : <Play className="size-4 translate-x-[0.5px]" />}
+          </button>
+
+          <button
+            type="button"
             aria-label="Show next slide"
             className="inline-flex size-10 items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.03] transition-[transform,background-color,border-color,color] duration-200 hover:border-cyan-400/35 hover:bg-cyan-400/10 hover:text-cyan-300 active:scale-90 cursor-pointer"
             onClick={() => selectSlide(currentIndex + 1)}
@@ -361,7 +490,7 @@ export default function SkillGrid() {
 
         {/* Mobile Compact Switcher (prevents dot overflow & gives clear thumb controls) */}
         <div
-          className="sm:hidden inline-flex items-center justify-between gap-3 w-full max-w-[280px] rounded-2xl border border-white/[0.09] text-slate-200"
+          className="sm:hidden inline-flex items-center justify-between gap-2 w-full max-w-[280px] rounded-2xl border border-white/[0.09] text-slate-200"
           style={{
             marginTop: "10px",
             padding: "4px 6px",
@@ -378,10 +507,19 @@ export default function SkillGrid() {
             <ChevronLeft className="size-5" />
           </button>
 
-          <div className="flex flex-col items-center justify-center min-w-0">
+          <div className="flex items-center justify-center gap-2 min-w-0">
             <span className="font-mono text-[12px] font-semibold tabular-nums text-cyan-300 tracking-widest">
               {String(currentIndex + 1).padStart(2, "0")} / {String(skillGroups.length).padStart(2, "0")}
             </span>
+            <button
+              type="button"
+              aria-label={isPlaying ? "Pause skills carousel" : "Play skills carousel"}
+              aria-pressed={isPlaying}
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.04] text-slate-200 active:scale-90 active:bg-cyan-400/15 transition-[transform,background-color] duration-150 shrink-0"
+              onClick={togglePlay}
+            >
+              {isPlaying ? <Pause className="size-3.5" /> : <Play className="size-3.5 translate-x-[0.5px]" />}
+            </button>
           </div>
 
           <button
@@ -428,7 +566,6 @@ function SkillCard({
             src={bgImage}
             alt=""
             aria-hidden="true"
-            loading="lazy"
             decoding="async"
             className={cn(
               "w-full h-full object-cover transition-[opacity,transform] duration-500 ease-out",
