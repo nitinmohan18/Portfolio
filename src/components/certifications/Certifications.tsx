@@ -216,18 +216,15 @@ const FloatingIcon = ({
 }) => {
   const c = colorMap[color];
   return (
-    <motion.div
-      whileHover={{ scale: 1.06, rotate: 1.5, y: -4 }}
-      whileTap={{ scale: 0.94, y: 2 }}
-      transition={{ type: "spring", stiffness: 400, damping: 17 }}
-      className={`relative p-[6px] rounded-[22px] border cursor-pointer shadow-[0_12px_24px_rgba(0,0,0,0.8),0_2px_4px_rgba(0,0,0,0.6),inset_0_2px_2px_rgba(255,255,255,0.1),inset_0_-4px_8px_rgba(0,0,0,0.9)] ${c.outerRing}`}
+    <div
+      className={`relative p-[6px] rounded-[22px] border cursor-pointer transition-transform duration-200 ease-out md:group-hover:scale-105 md:group-hover:-translate-y-0.5 active:scale-95 shadow-[0_12px_24px_rgba(0,0,0,0.8),0_2px_4px_rgba(0,0,0,0.6),inset_0_2px_2px_rgba(255,255,255,0.1),inset_0_-4px_8px_rgba(0,0,0,0.9)] ${c.outerRing}`}
     >
       {/* Outer Casing Inner Bevel */}
       <div className="absolute inset-[1px] rounded-[20px] border border-black/60 pointer-events-none" />
 
       <div
         className={`w-[74px] h-[74px] rounded-[16px] flex items-center justify-center
-          border border-black/40 relative overflow-hidden transition-shadow duration-500
+          border border-black/40 relative overflow-hidden
           shadow-[inset_0_2px_3px_rgba(255,255,255,0.2),inset_0_-4px_8px_rgba(0,0,0,0.8)]
           ${c.iconBox} ${c.iconGlow} ${c.iconGlowHover}`}
       >
@@ -240,12 +237,12 @@ const FloatingIcon = ({
         <span className="absolute bottom-0 right-0 w-[12px] h-[12px] border-b-[2px] border-r-[2px] border-white/10 rounded-br-[16px]" />
         
         <div
-          className={`relative z-10 ${c.iconText} transition-transform duration-300 group-hover:scale-105`}
+          className={`relative z-10 ${c.iconText} transition-transform duration-200 md:group-hover:scale-105`}
         >
           {children}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -255,16 +252,13 @@ const FloatingIcon = ({
 const ArrowBtn = ({ color }: { color: ColorKey }) => {
   const c = colorMap[color];
   return (
-    <motion.button
+    <button
       aria-hidden="true"
       tabIndex={-1}
-      whileHover={{ scale: 1.08, x: 2, y: -4 }}
-      whileTap={{ scale: 0.92, y: 2 }}
-      transition={{ type: "spring", stiffness: 400, damping: 17 }}
       className={`relative w-[52px] h-[52px] rounded-full border border-black/80 flex items-center
         justify-center shrink-0 overflow-hidden cursor-pointer bg-[linear-gradient(180deg,#1e2536_0%,#070a12_100%)]
         shadow-[0_8px_16px_rgba(0,0,0,0.8),0_2px_4px_rgba(0,0,0,0.6),inset_0_2px_2px_rgba(255,255,255,0.15),inset_0_-4px_8px_rgba(0,0,0,0.9)]
-        transition-all duration-150 ${c.arrowRing}`}
+        transition-[transform,border-color] duration-200 ease-out md:group-hover:scale-105 md:group-hover:translate-x-0.5 active:scale-95 ${c.arrowRing}`}
     >
       {/* 3D Inner Casing/Bevel */}
       <div className="absolute inset-[1px] rounded-full border border-white/[0.04] pointer-events-none" />
@@ -277,9 +271,9 @@ const ArrowBtn = ({ color }: { color: ColorKey }) => {
       <ArrowRight
         size={22}
         strokeWidth={1.75}
-        className={`relative z-10 transition-transform duration-300 group-hover:translate-x-1 ${c.arrowText}`}
+        className={`relative z-10 transition-transform duration-200 md:group-hover:translate-x-1 ${c.arrowText}`}
       />
-    </motion.button>
+    </button>
   );
 };
 
@@ -348,7 +342,7 @@ const FilterTabs = ({
             aria-selected={isActive}
             aria-controls="certifications-panel"
             onClick={() => onChange(tab.id)}
-            className={`relative flex items-center justify-center gap-2.5 px-6 py-2.5 sm:px-8 sm:py-3 text-[14px] sm:text-[16px] font-bold transition-all duration-300 outline-none select-none rounded-full z-10 group shrink-0 whitespace-nowrap ${
+            className={`relative flex items-center justify-center gap-2.5 px-6 py-2.5 sm:px-8 sm:py-3 text-[14px] sm:text-[16px] font-bold transition-colors duration-200 outline-none select-none rounded-full z-10 group shrink-0 whitespace-nowrap ${
               isActive
                 ? "text-white"
                 : "text-white/30 hover:text-white/70"
@@ -390,16 +384,25 @@ const FilterTabs = ({
 /* ─────────────────────────────────────────────
    Timeline Pulse
 ───────────────────────────────────────────── */
-const TimelinePulse = () => (
-  <motion.div
-    className="absolute inset-0 pointer-events-none"
-    style={{ willChange: "transform" }}
-    initial={{ y: "-25%" }}
-    animate={{ y: "100%" }}
-    transition={{
-      duration: 3.2,
-      repeat: Infinity,
-      ease: "linear",
+const certKeyframes = `
+  @keyframes cert-timeline-pulse {
+    0% { transform: translate3d(0, -100px, 0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translate3d(0, 520px, 0); opacity: 0; }
+  }
+  @keyframes cert-sonar-ping {
+    0% { transform: scale3d(1, 1, 1); opacity: 0.75; }
+    100% { transform: scale3d(2.4, 2.4, 1); opacity: 0; }
+  }
+`;
+
+const TimelinePulse = ({ active }: { active: boolean }) => (
+  <div
+    className="absolute inset-x-0 top-0 pointer-events-none"
+    style={{
+      willChange: "transform, opacity",
+      animation: active ? "cert-timeline-pulse 3.2s linear infinite" : "none",
     }}
   >
     <div
@@ -409,7 +412,7 @@ const TimelinePulse = () => (
         boxShadow: "0 0 10px rgba(96, 165, 250, 0.5)",
       }}
     />
-  </motion.div>
+  </div>
 );
 
 /* ─────────────────────────────────────────────
@@ -432,6 +435,7 @@ export default function Certifications() {
 
   return (
     <SectionWrapper id="certifications" className="w-full max-sm:pb-8">
+      <style>{certKeyframes}</style>
       <div ref={sectionRef} className="w-full flex flex-col items-center px-4">
         {/* ── Header ── */}
         <motion.div
@@ -497,14 +501,11 @@ export default function Certifications() {
         </motion.div>
 
         {/* ── Cards ── */}
-        {/* ── Cards ── */}
-        <motion.div
-          layout
+        <div
           className="w-full max-sm:!w-[86vw] max-sm:translate-x-[4vw] max-w-[840px] max-sm:mt-6 mt-16 mx-auto max-sm:min-h-[300px] min-h-[560px] md:min-h-[480px]"
         >
           <motion.div 
             id="certifications-panel"
-            layout 
             className="relative flex flex-col gap-6 w-full"
             initial="hidden"
             animate={isInView ? "visible" : "hidden"}
@@ -518,7 +519,6 @@ export default function Certifications() {
           >
             {/* Vertical Timeline */}
             <motion.div
-              layout
               variants={timelineDraw}
               style={{ originY: 0 }}
               className="absolute left-[-20px] md:left-[-30px] top-[40px] bottom-[40px] w-[6px] block z-0"
@@ -526,7 +526,7 @@ export default function Certifications() {
               <div className="absolute inset-0 bg-[#050810] border border-white/10 shadow-[inset_0_2px_4px_rgba(0,0,0,1)] rounded-full" />
               {!shouldReduceMotion && (
                 <div className="absolute inset-0 overflow-hidden rounded-full">
-                  <TimelinePulse />
+                  <TimelinePulse active={isInView} />
                 </div>
               )}
             </motion.div>
@@ -540,7 +540,7 @@ export default function Certifications() {
               return (
                 <motion.div
                   key={cert.id}
-                  layout
+                  layout="position"
                   variants={cardUp}
                   exit={{
                     opacity: 0,
@@ -564,27 +564,20 @@ export default function Certifications() {
                     />
                     
                     {/* Premium Dual-Ring Sonar Pulse for In Progress */}
-                    {!isCompleted && (
+                    {!isCompleted && !shouldReduceMotion && (
                       <>
-                        <motion.div
-                          className="absolute inset-[2px] rounded-full border border-white/40"
-                          initial={{ scale: 1, opacity: 0.8 }}
-                          animate={{ scale: 2.5, opacity: 0 }}
-                          transition={{
-                            duration: 2.5,
-                            repeat: Infinity,
-                            ease: "easeOut",
+                        <div
+                          className="absolute inset-[2px] rounded-full border border-white/40 pointer-events-none"
+                          style={{
+                            willChange: "transform, opacity",
+                            animation: isInView ? "cert-sonar-ping 2.5s ease-out infinite" : "none",
                           }}
                         />
-                        <motion.div
-                          className="absolute inset-[2px] rounded-full border border-white/40"
-                          initial={{ scale: 1, opacity: 0.8 }}
-                          animate={{ scale: 2.5, opacity: 0 }}
-                          transition={{
-                            duration: 2.5,
-                            repeat: Infinity,
-                            ease: "easeOut",
-                            delay: 1.25,
+                        <div
+                          className="absolute inset-[2px] rounded-full border border-white/40 pointer-events-none"
+                          style={{
+                            willChange: "transform, opacity",
+                            animation: isInView ? "cert-sonar-ping 2.5s ease-out 1.25s infinite" : "none",
                           }}
                         />
                       </>
@@ -592,7 +585,7 @@ export default function Certifications() {
                   </motion.div>
 
                   {/* Card */}
-                  <motion.div
+                  <div
                     role={cert.link || cert.image ? "link" : "article"}
                     tabIndex={cert.link || cert.image ? 0 : undefined}
                     aria-label={`Certification: ${cert.title} by ${cert.issuer}`}
@@ -608,19 +601,10 @@ export default function Certifications() {
                         else if (cert.image) window.open(cert.image, "_blank");
                       }
                     }}
-                    whileHover={{
-                      scale: 1.015,
-                      y: -4,
-                      transition: {
-                        type: "spring",
-                        stiffness: 300,
-                        damping: 22,
-                      },
-                    }}
-                    whileTap={{ scale: 0.99 }}
                     className={`group w-full relative flex flex-col md:flex-row items-center max-sm:flex-row max-sm:!py-3 max-sm:!px-3 max-sm:!gap-2
-                      backdrop-blur-xl border rounded-[22px]
-                      transition-all duration-500 ${cert.link || cert.image ? "cursor-pointer" : "cursor-default"}
+                      border rounded-[22px] will-change-transform
+                      transition-[transform,border-color] duration-200 ease-out md:hover:scale-[1.012] md:hover:-translate-y-1 active:scale-[0.99]
+                      ${cert.link || cert.image ? "cursor-pointer" : "cursor-default"}
                       p-8 md:py-10 md:pl-8 md:pr-12 gap-8 md:gap-10
                       ${c.cardBg} ${c.cardHover}`}
                   >
@@ -638,12 +622,10 @@ export default function Certifications() {
                     {/* Content */}
                     <div className="flex-1 flex flex-col min-w-0 gap-3 max-sm:gap-[2px] justify-center max-sm:w-full">
                       {/* Status badge */}
-                      <motion.div
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                      <div
                         className={`inline-flex self-start items-center gap-2 px-3 py-1.5 translate-y-[10px] max-sm:px-2 max-sm:py-0 max-sm:translate-y-0
                           rounded-full text-[10px] max-sm:text-[7px] font-bold tracking-[0.15em] uppercase border border-white/5 cursor-pointer
-                          transition-all duration-300 overflow-hidden ${c.badge} mb-1 max-sm:mb-0`}
+                          transition-transform duration-200 hover:scale-105 active:scale-95 overflow-hidden ${c.badge} mb-1 max-sm:mb-0`}
                       >
                         {/* Glass Reflection */}
                         <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-80" />
@@ -655,7 +637,7 @@ export default function Certifications() {
                         <span className="relative z-10" style={{ textShadow: "0 2px 4px rgba(0,0,0,0.8)" }}>
                           {isCompleted ? "COMPLETED" : "IN PROGRESS"}
                         </span>
-                      </motion.div>
+                      </div>
 
                       {/* Title */}
                       <h3
@@ -693,7 +675,7 @@ export default function Certifications() {
                     <div className="shrink-0 mt-4 md:mt-0 relative -translate-x-[16px] max-sm:translate-x-0 max-sm:mt-0 max-sm:scale-[0.6] max-sm:mx-0">
                       <ArrowBtn color={cert.color} />
                     </div>
-                  </motion.div>
+                  </div>
                 </motion.div>
               );
             })}
@@ -710,7 +692,7 @@ export default function Certifications() {
             </motion.div>
           )}
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </SectionWrapper>
   );

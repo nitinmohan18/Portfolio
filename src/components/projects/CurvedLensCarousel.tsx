@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ExternalLink, Star, GitFork } from "lucide-react"
+import { ExternalLink, Star, GitFork, Play, Pause } from "lucide-react"
 import { Github } from "@/components/ui/Icons"
 import RadialGlowButton from "@/components/ui/RadialGlowButton"
 
@@ -303,7 +303,15 @@ export default function CurvedLensCarousel({
   const [index, setIndex] = React.useState(0)
   const [shown, setShown] = React.useState(false)
   const [noGL, setNoGL] = React.useState(false)
-  const api = React.useRef({ go: (_d: number) => {}, goTo: (_i: number) => {} })
+  const [isPlaying, setIsPlaying] = React.useState(true)
+  const playingRef = React.useRef(true)
+  const hoverPausedRef = React.useRef(false)
+  const api = React.useRef({
+    go: (_d: number) => {},
+    goTo: (_i: number) => {},
+    setPlaying: (_p: boolean) => {},
+    setHoverPaused: (_p: boolean) => {},
+  })
   const onChangeRef = React.useRef(onChange)
   onChangeRef.current = onChange
 
@@ -376,7 +384,7 @@ export default function CurvedLensCarousel({
     const resize = (w: number, h: number) => {
       W = Math.max(1, w)
       H = Math.max(1, h)
-      dpr = Math.min(2, window.devicePixelRatio || 1)
+      dpr = Math.min(window.devicePixelRatio || 1, W < 640 ? 1.5 : 2)
       canvas.width = Math.round(W * dpr)
       canvas.height = Math.round(H * dpr)
       ;[cw, ch] = cardSize(W, H)
@@ -414,6 +422,8 @@ export default function CurvedLensCarousel({
       }
     }
 
+    const AUTO_SPEED = 0.22 // slides per second (right -> left)
+
     const frame = (now: number) => {
       raf = 0
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60
@@ -423,7 +433,16 @@ export default function CurvedLensCarousel({
         intro = Math.min(1.5, (now - introStart) / 1100)
         if (intro >= 1.5) intro = 1
       }
-      if (!dragging) {
+      const shouldDrift = playingRef.current && !hoverPausedRef.current && !dragging && !reduced.matches && intro >= 1
+      if (shouldDrift) {
+        target += AUTO_SPEED * dt
+        if (Math.abs(target - pos) < 0.002 && Math.abs(vel) < 0.05) {
+          pos = target
+          vel = AUTO_SPEED
+        } else {
+          ;[pos, vel] = springStep(pos, vel, target, dt)
+        }
+      } else if (!dragging) {
         if (reduced.matches) {
           pos = target
           vel = 0
@@ -436,7 +455,7 @@ export default function CurvedLensCarousel({
         onChangeRef.current?.(idx)
       }
       draw()
-      const settled = !dragging && Math.abs(target - pos) < 0.0005 && Math.abs(vel) < 0.001 && (intro >= 1 || reduced.matches)
+      const settled = !shouldDrift && !dragging && Math.abs(target - pos) < 0.0005 && Math.abs(vel) < 0.001 && (intro >= 1 || reduced.matches)
       if (settled) {
         pos = target
         draw()
@@ -458,6 +477,19 @@ export default function CurvedLensCarousel({
       const diff = offsetOf(i, wrap(base, n), n)
       target = base + diff
       kick()
+    }
+
+    api.current.setPlaying = (next: boolean) => {
+      playingRef.current = next
+      if (!next) {
+        target = Math.round(pos)
+      }
+      kick()
+    }
+
+    api.current.setHoverPaused = (paused: boolean) => {
+      hoverPausedRef.current = paused
+      if (!paused) kick()
     }
 
     const onDown = (e: PointerEvent) => {
@@ -557,8 +589,17 @@ export default function CurvedLensCarousel({
         <b>{label}</b>
         <span>Drag to wander</span>
       </div>
-      <Copy key={index} slide={slide} shown={shown} />
-      <div className="clc-ctl">
+      <div
+        onMouseEnter={() => api.current.setHoverPaused(true)}
+        onMouseLeave={() => api.current.setHoverPaused(false)}
+      >
+        <Copy key={index} slide={slide} shown={shown} />
+      </div>
+      <div
+        className="clc-ctl"
+        onMouseEnter={() => api.current.setHoverPaused(true)}
+        onMouseLeave={() => api.current.setHoverPaused(false)}
+      >
         <button type="button" className="clc-btn" aria-label="Previous project" onClick={() => api.current.go(-1)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
@@ -581,6 +622,20 @@ export default function CurvedLensCarousel({
             ))}
           </div>
         </div>
+        <button
+          type="button"
+          className="clc-btn"
+          aria-label={isPlaying ? "Pause auto-scroll" : "Play auto-scroll"}
+          aria-pressed={isPlaying}
+          title={isPlaying ? "Pause" : "Play"}
+          onClick={() => {
+            const next = !isPlaying
+            setIsPlaying(next)
+            api.current.setPlaying(next)
+          }}
+        >
+          {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 translate-x-[1px]" />}
+        </button>
         <button type="button" className="clc-btn" aria-label="Next project" onClick={() => api.current.go(1)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
         </button>

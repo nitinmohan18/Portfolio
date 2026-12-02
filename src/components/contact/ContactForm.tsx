@@ -51,26 +51,26 @@ function FieldFrame({ id, label, error, icon: Icon, children }: FieldFrameProps)
 
       <div
         className={cn(
-          "relative overflow-hidden border bg-[#05070c] transition-all duration-500",
+          "relative overflow-hidden border bg-[#05070c] transition-[border-color,background-color] duration-200",
           "border-white/[0.1] shadow-[inset_0_2px_12px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(0,0,0,0.5),0_1px_1px_rgba(255,255,255,0.05)]",
-          "hover:border-cyan-400/30 hover:bg-[#070a12] hover:shadow-[0_0_15px_rgba(34,211,238,0.05),inset_0_2px_12px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(0,0,0,0.5),0_1px_1px_rgba(255,255,255,0.05)]",
-          "focus-within:!border-cyan-400/60 focus-within:bg-[#080b14] focus-within:shadow-[0_0_20px_rgba(34,211,238,0.15),inset_0_2px_12px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(0,0,0,0.5)]",
+          "hover:border-cyan-400/30 hover:bg-[#070a12]",
+          "focus-within:!border-cyan-400/60 focus-within:bg-[#080b14]",
           error &&
-            "border-red-400/50 bg-red-400/[0.04] focus-within:!border-red-400/60 focus-within:shadow-[0_0_20px_rgba(248,113,113,0.12)]"
+            "border-red-400/50 bg-red-400/[0.04] focus-within:!border-red-400/60"
         )}
         style={{ borderRadius: "14px" }}
       >
         {/* Animated top border tracing effect */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] -translate-x-[100%] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-0 transition-all duration-700 ease-out group-focus-within:translate-x-0 group-focus-within:opacity-100" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] -translate-x-[100%] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-0 transition-[transform,opacity] duration-500 ease-out group-focus-within:translate-x-0 group-focus-within:opacity-100" />
         
         {/* Active state neon dot */}
-        <div className="pointer-events-none absolute left-0 top-1/2 h-5 w-[3px] -translate-x-full -translate-y-1/2 rounded-r-full bg-cyan-400 opacity-0 shadow-[0_0_12px_rgba(34,211,238,0.9)] transition-all duration-300 group-focus-within:translate-x-0 group-focus-within:opacity-100" />
+        <div className="pointer-events-none absolute left-0 top-1/2 h-5 w-[3px] -translate-x-full -translate-y-1/2 rounded-r-full bg-cyan-400 opacity-0 shadow-[0_0_12px_rgba(34,211,238,0.9)] transition-[transform,opacity] duration-200 group-focus-within:translate-x-0 group-focus-within:opacity-100" />
 
         {Icon && (
           <Icon
             size={16}
             className={cn(
-              "pointer-events-none absolute text-white/30 transition-colors duration-300 group-focus-within:text-cyan-400",
+              "pointer-events-none absolute text-white/30 transition-colors duration-200 group-focus-within:text-cyan-400",
               error && "text-red-400/80"
             )}
             style={{ left: "14px", top: "50%", transform: "translateY(-50%)" }}
@@ -83,10 +83,10 @@ function FieldFrame({ id, label, error, icon: Icon, children }: FieldFrameProps)
         {error && (
           <motion.div
             id={`${id}-error`}
-            initial={{ opacity: 0, y: -4, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -4, filter: "blur(4px)" }}
-            transition={{ duration: 0.3, type: "spring", bounce: 0.4 }}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2 }}
             className="flex items-center gap-1.5 mt-1.5 ml-1"
           >
             <AlertCircle size={14} strokeWidth={2.5} className="text-rose-400" />
@@ -202,26 +202,23 @@ export default function ContactForm() {
           height: 16px;
           border-radius: 50%;
           background: radial-gradient(circle, transparent 55%, rgba(130,215,238,0.22) 70%, transparent 78%);
-          transform: translate(-50%, -50%) scale(0);
-          filter: blur(1.5px);
+          transform: translate3d(-50%, -50%, 0) scale(0);
+          will-change: transform, opacity;
           animation: rippleOut 6s ease-out infinite;
         }
         @keyframes rippleOut {
-          0% { transform: translate(-50%, -50%) scale(0); opacity: 0.7; }
+          0% { transform: translate3d(-50%, -50%, 0) scale(0); opacity: 0.7; }
           60% { opacity: 0.25; }
-          100% { transform: translate(-50%, -50%) scale(20); opacity: 0; }
+          100% { transform: translate3d(-50%, -50%, 0) scale(20); opacity: 0; }
         }
         @keyframes still-shine-sweep {
-          0% { transform: translateX(-150%) skewX(-12deg); }
-          100% { transform: translateX(200%) skewX(-12deg); }
+          0% { transform: translate3d(-150%, 0, 0) skewX(-12deg); }
+          100% { transform: translate3d(200%, 0, 0) skewX(-12deg); }
         }
       `}</style>
 
-      {/* Soft cyan edge illumination / outer glow */}
-      <div className="absolute -inset-[1px] rounded-[30px] bg-gradient-to-br from-cyan-400/40 via-purple-500/10 to-transparent blur-2xl opacity-70" />
-
       {/* Card - Premium 3D Metallic Surface */}
-      <div className="group/maincard relative overflow-hidden rounded-[28px] border border-white/[0.18] bg-gradient-to-br from-[#12182B] via-[#0A0F1C] to-[#04060A] shadow-[0_40px_100px_rgba(0,0,0,0.9),inset_0_1px_2px_rgba(255,255,255,0.35),inset_0_-1px_2px_rgba(0,0,0,0.8),inset_0_0_15px_rgba(255,255,255,0.05)] backdrop-blur-3xl transition-all duration-500 hover:shadow-[0_40px_100px_rgba(0,0,0,0.9),inset_0_1px_2px_rgba(255,255,255,0.5),inset_0_-1px_2px_rgba(0,0,0,0.8),inset_0_0_25px_rgba(34,211,238,0.15)] hover:border-cyan-400/40 hover:-translate-y-1">
+      <div className="group/maincard relative overflow-hidden rounded-[28px] border border-white/[0.18] bg-gradient-to-br from-[#12182B] via-[#0A0F1C] to-[#04060A] shadow-[0_40px_100px_rgba(0,0,0,0.9),0_0_55px_-12px_rgba(34,211,238,0.18),inset_0_1px_2px_rgba(255,255,255,0.35),inset_0_-1px_2px_rgba(0,0,0,0.8),inset_0_0_15px_rgba(255,255,255,0.05)] transition-[transform,border-color] duration-300 ease-out hover:border-cyan-400/40 md:hover:-translate-y-1">
         {/* Top Edge Neon Highlight */}
         <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_1px_10px_2px_rgba(34,211,238,0.6)] opacity-60 transition-opacity duration-500 group-hover/maincard:opacity-100" />
         
@@ -256,7 +253,7 @@ export default function ContactForm() {
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               >
                 <FieldFrame
                   id="contact-name"
@@ -286,7 +283,7 @@ export default function ContactForm() {
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.8, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.4, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               >
                 <FieldFrame
                   id="contact-email"
@@ -315,10 +312,10 @@ export default function ContactForm() {
 
             {/* Row 2: Subject */}
             <motion.div
-              initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.4, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             >
               <FieldFrame
                 id="contact-subject"
@@ -345,10 +342,10 @@ export default function ContactForm() {
 
             {/* Row 3: Message with character counter */}
             <motion.div
-              initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.8, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               <FieldFrame
                 id="contact-message"
@@ -415,30 +412,17 @@ export default function ContactForm() {
               <motion.button
                 type="submit"
                 disabled={disabled}
-                initial={{ opacity: 0, scale: 0.9, filter: "blur(8px)", boxShadow: "inset 0 1px 1px rgba(255,255,255,0.15), inset 0 -4px 10px rgba(0,0,0,0.8), 0 8px 20px rgba(0,0,0,0.5), 0 0 0px rgba(34,211,238,0)" }}
-                whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)", boxShadow: "inset 0 1px 1px rgba(255,255,255,0.15), inset 0 -4px 10px rgba(0,0,0,0.8), 0 8px 20px rgba(0,0,0,0.5), 0 0 20px rgba(34,211,238,0.1)" }}
+                initial={{ opacity: 0, scale: 0.96 }}
+                whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ 
-                  duration: 0.8, delay: 0.65, ease: [0.16, 1, 0.3, 1],
-                  boxShadow: { type: "spring", bounce: 0.4, duration: 0.6 }
-                }}
-                whileHover={disabled ? undefined : { 
-                  y: -2, 
-                  scale: 1.01,
-                  boxShadow: "inset 0 1px 2px rgba(255,255,255,0.25), inset 0 -4px 10px rgba(0,0,0,0.8), 0 12px 25px rgba(0,0,0,0.6), 0 0 25px rgba(34,211,238,0.25)" 
-                }}
-                whileTap={disabled ? undefined : { 
-                  scale: 0.98, 
-                  y: 2, 
-                  boxShadow: "inset 0 4px 12px rgba(0,0,0,0.8), inset 0 2px 4px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.5), 0 0 25px rgba(34,211,238,0.4)",
-                  transition: { type: "spring", stiffness: 400, damping: 25, mass: 0.8 }
-                }}
-                className="group relative w-full cursor-pointer overflow-hidden px-6 text-[14px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030712] disabled:cursor-not-allowed disabled:opacity-70"
+                transition={{ duration: 0.4, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="group relative w-full cursor-pointer overflow-hidden px-6 text-[14px] font-extrabold text-white transition-transform duration-200 ease-out md:hover:-translate-y-0.5 md:hover:scale-[1.01] active:scale-[0.98] active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030712] disabled:cursor-not-allowed disabled:opacity-70"
                 style={{ 
                   height: "54px", 
                   borderRadius: "16px",
                   background: "linear-gradient(180deg, #1e293b, #020617)",
-                  border: "1px solid rgba(255,255,255,0.1)"
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  boxShadow: "inset 0 1px 1px rgba(255,255,255,0.18), inset 0 -4px 10px rgba(0,0,0,0.8), 0 8px 20px rgba(0,0,0,0.55), 0 0 20px rgba(34,211,238,0.12)",
                 }}
               >
                 {/* Expanding Concentric Ripple Rings */}
@@ -450,9 +434,10 @@ export default function ContactForm() {
 
                 {/* Sunlight Shine Sweep */}
                 <span 
-                  className="absolute inset-0 w-[80%] pointer-events-none mix-blend-screen"
+                  className="absolute inset-0 w-[80%] pointer-events-none"
                   style={{ 
                     background: "linear-gradient(105deg, transparent, rgba(255,244,222,0.13), rgba(150,225,255,0.08), transparent)",
+                    willChange: "transform",
                     animation: "still-shine-sweep 5s linear infinite" 
                   }}
                 />

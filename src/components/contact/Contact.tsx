@@ -27,10 +27,14 @@ const contactKeyframes = `
     50% { opacity: 1; transform: translateZ(0); }
   }
   @keyframes contact-line-flow {
-    0% { transform: translateY(-100px) translateZ(0); opacity: 0; }
+    0% { transform: translate3d(0, -100px, 0); opacity: 0; }
     10% { opacity: 1; }
     90% { opacity: 1; }
-    100% { transform: translateY(1000px) translateZ(0); opacity: 0; }
+    100% { transform: translate3d(0, 1000px, 0); opacity: 0; }
+  }
+  @keyframes contact-swipe-nudge {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(6px, 0, 0); }
   }
 `;
 
@@ -74,14 +78,16 @@ const contactInfo: Array<{
 /* ═══════════════════════════════════════════════
    Orbital Element
    ═══════════════════════════════════════════════ */
-function OrbitalElement() {
+function OrbitalElement({ active = true }: { active?: boolean }) {
+  const playState = active ? "running" : "paused";
   return (
     <div
       className="relative h-[110px] w-[110px] shrink-0"
+      style={{ contain: "layout style paint" }}
       aria-hidden="true"
     >
-      {/* Ambient glow behind the element */}
-      <div className="absolute inset-[-40%] rounded-full bg-cyan-400/[0.08] blur-[32px]" />
+      {/* Ambient glow behind the element (radial gradient, no filter blur) */}
+      <div className="absolute inset-[-40%] rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.12)_0%,transparent_70%)] pointer-events-none" />
 
       {/* Ring 1 — outermost, slowest */}
       <div
@@ -89,6 +95,7 @@ function OrbitalElement() {
         style={{
           animationDuration: "35s",
           animationTimingFunction: "linear",
+          animationPlayState: playState,
           willChange: "transform",
         }}
       >
@@ -103,6 +110,7 @@ function OrbitalElement() {
           animationDuration: "25s",
           animationDirection: "reverse",
           animationTimingFunction: "linear",
+          animationPlayState: playState,
           willChange: "transform",
         }}
       >
@@ -118,6 +126,7 @@ function OrbitalElement() {
           animationTimingFunction: "linear",
           willChange: "transform",
           animation: "spin 15s linear infinite, contact-ring-pulse 4s ease-in-out infinite",
+          animationPlayState: playState,
         }}
       >
         {/* Orbiting particle */}
@@ -131,6 +140,7 @@ function OrbitalElement() {
           animationDuration: "10s",
           animationDirection: "reverse",
           animationTimingFunction: "linear",
+          animationPlayState: playState,
           willChange: "transform",
         }}
       >
@@ -145,6 +155,7 @@ function OrbitalElement() {
           style={{
             boxShadow: "0 0 6px rgba(34,211,238,0.8), 0 0 20px rgba(34,211,238,0.4), 0 0 40px rgba(34,211,238,0.12)",
             animation: "contact-nucleus 3s ease-in-out infinite",
+            animationPlayState: playState,
             willChange: "transform",
           }}
         />
@@ -159,6 +170,7 @@ function OrbitalElement() {
         style={{
           animationDuration: "20s",
           animationTimingFunction: "linear",
+          animationPlayState: playState,
           willChange: "transform",
           background:
             "conic-gradient(from 0deg, transparent 0%, rgba(34,211,238,0.08) 15%, transparent 30%, transparent 50%, rgba(96,165,250,0.06) 65%, transparent 80%)",
@@ -215,7 +227,7 @@ function InfoCard({ icon: Icon, label, value, subText, href, iconColorClass = "t
       {/* Futuristic Icon Container (The Node) */}
       <div 
         className={cn(
-          "relative flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-2xl border transition-all duration-500 z-10",
+          "relative flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-2xl border transition-[border-color,color] duration-300 z-10",
           "bg-gradient-to-br from-[#1A2238] via-[#0A0F1C] to-[#04060A] border-white/[0.18]",
           "shadow-[0_10px_20px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(255,255,255,0.35),inset_0_-1px_2px_rgba(0,0,0,0.8),inset_0_0_10px_rgba(255,255,255,0.05)]",
           isPurple ? "group-hover/card:border-purple-400/60 group-hover/card:shadow-[0_0_25px_rgba(168,85,247,0.4),inset_0_1px_2px_rgba(255,255,255,0.5)] group-active/card:border-purple-400/60 group-active/card:shadow-[0_0_25px_rgba(168,85,247,0.4),inset_0_1px_2px_rgba(255,255,255,0.5)]" : "group-hover/card:border-cyan-300/60 group-hover/card:shadow-[0_0_25px_rgba(34,211,238,0.4),inset_0_1px_2px_rgba(255,255,255,0.5)] group-active/card:border-cyan-300/60 group-active/card:shadow-[0_0_25px_rgba(34,211,238,0.4),inset_0_1px_2px_rgba(255,255,255,0.5)]",
@@ -248,7 +260,7 @@ function InfoCard({ icon: Icon, label, value, subText, href, iconColorClass = "t
 
       {/* Premium 3D Metallic Text Panel */}
       <div className={cn(
-        "flex-1 relative overflow-hidden rounded-2xl border min-h-[64px] py-3 pr-4 sm:pr-5 pl-5 sm:pl-6 transition-all duration-500 flex flex-col justify-center",
+        "flex-1 relative overflow-hidden rounded-2xl border min-h-[64px] py-3 pr-4 sm:pr-5 pl-5 sm:pl-6 transition-[border-color] duration-300 flex flex-col justify-center",
         "bg-gradient-to-br from-[#0C1222] to-[#03050A] border-white/[0.1]",
         "shadow-[0_20px_60px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(0,0,0,0.8),inset_0_0_15px_rgba(255,255,255,0.02)]",
         isPurple 
@@ -291,7 +303,7 @@ function InfoCard({ icon: Icon, label, value, subText, href, iconColorClass = "t
         
         {/* Decorative trailing arrow on hover */}
         <div className={cn(
-          "absolute right-6 top-1/2 -translate-y-1/2 opacity-0 translate-x-4 transition-all duration-500 group-hover/card:opacity-100 group-hover/card:translate-x-0 group-active/card:opacity-100 group-active/card:translate-x-0 hidden sm:block",
+          "absolute right-6 top-1/2 -translate-y-1/2 opacity-0 translate-x-4 transition-[transform,opacity] duration-300 group-hover/card:opacity-100 group-hover/card:translate-x-0 group-active/card:opacity-100 group-active/card:translate-x-0 hidden sm:block",
           isPurple ? "text-purple-400/50" : "text-cyan-400/50"
         )}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -348,6 +360,7 @@ export default function Contact() {
   const [isScrolledToEnd, setIsScrolledToEnd] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
+  const isVisible = useInView(sectionRef, { amount: 0 });
   const shouldReduceMotion = useReducedMotion();
   const easeSmooth = [0.22, 1, 0.36, 1] as const;
 
@@ -503,8 +516,9 @@ export default function Contact() {
                     style={{ 
                       height: "120px", 
                       background: "linear-gradient(to bottom, transparent, rgba(255,255,255,0.9), rgba(34,211,238,0.9), rgba(168,85,247,0.9), transparent)",
-                      willChange: "transform",
-                      animation: "contact-line-flow 3.2s linear infinite"
+                      willChange: "transform, opacity",
+                      animation: "contact-line-flow 3.2s linear infinite",
+                      animationPlayState: isVisible ? "running" : "paused",
                     }}
                   />
                 )}
@@ -547,7 +561,7 @@ export default function Contact() {
           className="relative z-10 max-sm:!w-[96vw] max-sm:relative max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:mb-28"
           style={{ marginTop: "60px" }}
         >
-          <div className="group relative overflow-visible rounded-[30px] border border-white/[0.1] bg-gradient-to-br from-[#0C1222]/95 to-[#03050A]/98 px-6 max-sm:px-0 py-8 max-sm:py-10 shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_1px_rgba(255,255,255,0.14),inset_0_-1px_1px_rgba(0,0,0,0.8)] md:backdrop-blur-md sm:px-10 md:px-16 md:py-10 transition-[border-color,box-shadow] duration-300 hover:border-cyan-400/30">
+          <div className="group relative overflow-visible rounded-[30px] border border-white/[0.1] bg-gradient-to-br from-[#0C1222]/95 to-[#03050A]/98 px-6 max-sm:px-0 py-8 max-sm:py-10 shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_1px_rgba(255,255,255,0.14),inset_0_-1px_1px_rgba(0,0,0,0.8)] sm:px-10 md:px-16 md:py-10 transition-[border-color] duration-300 hover:border-cyan-400/30">
             
             {/* Clipped background effects wrapper so hover tooltips above SocialLinks are never cut off */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px]">
@@ -600,7 +614,7 @@ export default function Contact() {
                   </div>
                 </div>
                 <div className="hidden lg:block">
-                  <OrbitalElement />
+                  <OrbitalElement active={isVisible} />
                 </div>
               </div>
             </div>
@@ -614,7 +628,7 @@ export default function Contact() {
                 
                 {/* 1. Animation */}
                 <div className="scale-[0.8] shrink-0 snap-start">
-                  <OrbitalElement />
+                  <OrbitalElement active={isVisible} />
                 </div>
 
                 {/* 2. Logos */}
@@ -670,12 +684,14 @@ export default function Contact() {
                   transition={{ duration: 0.3 }}
                   className="absolute bottom-1.5 left-[calc(50%+8px)] -translate-x-1/2 lg:hidden flex items-center justify-center pointer-events-none z-20"
                 >
-                  <motion.div
-                    animate={{ x: [0, 6, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                  <div
+                    style={{
+                      willChange: "transform",
+                      animation: !shouldReduceMotion && isVisible ? "contact-swipe-nudge 1.5s ease-in-out infinite" : "none",
+                    }}
                   >
                     <ArrowRight className="w-5 h-5 text-cyan-400 drop-shadow-[0_0_5px_rgba(34,211,238,0.6)]" />
-                  </motion.div>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
