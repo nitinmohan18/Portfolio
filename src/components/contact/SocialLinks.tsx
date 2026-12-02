@@ -76,6 +76,7 @@ const brandColors: Record<string, { border: string; shadow: string; accentText: 
 export default function SocialLinks() {
   const dockRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(dockRef, { once: true, amount: 0.3 });
+  const isVisible = useInView(dockRef, { amount: 0 });
   const [isHovered, setIsHovered] = useState(false);
   const [mobileAutoFlipped, setMobileAutoFlipped] = useState(false);
   const [tooltipIndex, setTooltipIndex] = useState<number | null>(null);
@@ -152,6 +153,16 @@ export default function SocialLinks() {
 
   return (
     <div ref={dockRef} className="flex items-center justify-center shrink-0 max-sm:snap-center">
+      <style>{`
+        @keyframes social-border-ltr {
+          0% { transform: translate3d(-100%, 0, 0); }
+          100% { transform: translate3d(100%, 0, 0); }
+        }
+        @keyframes social-border-rtl {
+          0% { transform: translate3d(100%, 0, 0); }
+          100% { transform: translate3d(-100%, 0, 0); }
+        }
+      `}</style>
       <div
         className="group relative flex flex-nowrap items-center justify-center gap-2.5 max-sm:gap-1.5 lg:gap-3 rounded-2xl border border-white/[0.08] bg-[#060912]/75 px-3.5 py-2.5 max-sm:px-2.5 max-sm:py-2"
         onMouseEnter={() => setIsHovered(true)}
@@ -160,18 +171,24 @@ export default function SocialLinks() {
           setTooltipIndex(null);
         }}
       >
-        {/* Animated Top & Bottom Border Lines */}
+        {/* Animated Top & Bottom Border Lines (pure GPU CSS, paused off-screen) */}
         {!shouldReduceMotion && (
           <div className="absolute -inset-[1px] overflow-hidden rounded-2xl pointer-events-none">
-            <motion.div
+            <div
               className="absolute top-0 left-0 h-[1px] w-full bg-gradient-to-r from-transparent via-cyan-300/45 to-transparent"
-              animate={{ x: ["-100%", "100%"] }}
-              transition={{ duration: 2.6, repeat: Infinity, ease: "linear" }}
+              style={{
+                willChange: "transform",
+                animation: "social-border-ltr 2.6s linear infinite",
+                animationPlayState: isVisible ? "running" : "paused",
+              }}
             />
-            <motion.div
+            <div
               className="absolute bottom-0 left-0 h-[1px] w-full bg-gradient-to-r from-transparent via-purple-400/45 to-transparent"
-              animate={{ x: ["100%", "-100%"] }}
-              transition={{ duration: 2.6, repeat: Infinity, ease: "linear" }}
+              style={{
+                willChange: "transform",
+                animation: "social-border-rtl 2.6s linear infinite",
+                animationPlayState: isVisible ? "running" : "paused",
+              }}
             />
           </div>
         )}
@@ -209,25 +226,16 @@ export default function SocialLinks() {
                 )}
               </AnimatePresence>
 
-              {/* 3D Flip Container */}
-              <motion.div
+              {/* 3D Flip Container (GPU CSS transition) */}
+              <div
                 className="relative h-full w-full will-change-transform"
-                initial={false}
-                animate={{
-                  rotateY: showLogos ? 180 : 0,
+                style={{
+                  transformStyle: "preserve-3d",
+                  transform: `rotateY(${showLogos ? 180 : 0}deg) translateZ(0)`,
+                  transition: shouldReduceMotion
+                    ? "none"
+                    : `transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) ${index * 45}ms`,
                 }}
-                transition={
-                  shouldReduceMotion
-                    ? { duration: 0 }
-                    : {
-                        duration: 0.75,
-                        type: "spring",
-                        stiffness: 125,
-                        damping: 15,
-                        delay: index * 0.06,
-                      }
-                }
-                style={{ transformStyle: "preserve-3d" }}
               >
                 {/* Front — 3D Dark Circular Letter Tile (spells CONTACT) */}
                 <div
@@ -236,7 +244,7 @@ export default function SocialLinks() {
                     "bg-[linear-gradient(180deg,#1e2536_0%,#070a12_100%)] text-sm max-sm:text-xs font-bold text-white/90",
                     "shadow-[0_10px_20px_rgba(0,0,0,0.8),0_2px_5px_rgba(0,0,0,0.6),inset_0_2px_2px_rgba(255,255,255,0.15),inset_0_-4px_8px_rgba(0,0,0,0.9)]"
                   )}
-                  style={{ backfaceVisibility: "hidden" }}
+                  style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
                 >
                   <div className="absolute inset-[1px] rounded-full border border-white/[0.04] pointer-events-none" />
                   <div className="absolute inset-x-2 top-1 h-[35%] bg-gradient-to-b from-white/[0.12] to-transparent rounded-t-full opacity-90 pointer-events-none" />
@@ -254,14 +262,15 @@ export default function SocialLinks() {
                   )}
                   style={{
                     backfaceVisibility: "hidden",
-                    transform: "rotateY(180deg)",
+                    WebkitBackfaceVisibility: "hidden",
+                    transform: "rotateY(180deg) translateZ(0)",
                   }}
                 >
                   <div className={`absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent to-transparent ${colors.topGlow}`} />
                   <div className="absolute inset-x-2 top-1 h-[35%] bg-gradient-to-b from-white/[0.16] to-transparent rounded-t-full opacity-90 pointer-events-none" />
                   <span className="relative z-10">{icon}</span>
                 </div>
-              </motion.div>
+              </div>
             </a>
           );
         })}
