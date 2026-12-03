@@ -73,14 +73,13 @@ export default function Hero() {
                 animation: scrollTextPulse 3s ease-in-out infinite;
               }
               @keyframes scrollTextPulse {
-                0%, 100% { filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8)) drop-shadow(0px 0px 4px rgba(34,211,238,0.3)); opacity: 0.7; }
-                50%       { filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8)) drop-shadow(0px 0px 12px rgba(34,211,238,0.8)); opacity: 1; }
+                0%, 100% { opacity: 0.68; }
+                50%      { opacity: 1; }
               }
               .scroll-mouse {
-                background: linear-gradient(180deg, rgba(10, 15, 25, 0.9), rgba(5, 8, 15, 0.95));
+                background: linear-gradient(180deg, rgba(10, 15, 25, 0.92), rgba(5, 8, 15, 0.96));
                 border: 1px solid rgba(255, 255, 255, 0.05);
                 box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.15), inset 0 -4px 8px rgba(0, 0, 0, 0.8), 0 5px 15px rgba(0, 0, 0, 0.5), 0 0 20px rgba(34, 211, 238, 0.2);
-                backdrop-filter: blur(12px);
                 position: relative;
                 overflow: hidden;
               }

@@ -82,7 +82,7 @@ export default function Navbar() {
           font-weight: 500;
           letter-spacing: 1.2px;
           text-transform: uppercase;
-          transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+          transition: color 0.2s cubic-bezier(0.4,0,0.2,1), transform 0.2s cubic-bezier(0.4,0,0.2,1);
           padding: 4px 0;
         }
         .nav-link-hover::after {
@@ -291,11 +291,11 @@ export default function Navbar() {
       />
 
       <motion.nav
-        initial={{ opacity: 0, y: -100, filter: "blur(12px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ delay: 0, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        style={{ willChange: "transform", backdropFilter: "none" }}
-        className="fixed top-0 left-0 w-full z-[1000] bg-transparent border-b-0 py-3 transition-all duration-400"
+        initial={{ opacity: 0, y: -40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        style={{ willChange: "transform, opacity" }}
+        className="fixed top-0 left-0 w-full z-[1000] bg-transparent border-b-0 py-3"
       >
         <div className="container-wide flex items-center justify-between">
           {/* Logo */}

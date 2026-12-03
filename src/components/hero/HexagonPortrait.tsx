@@ -39,7 +39,6 @@ export default function HexagonPortrait({ isVisible = true }: HexagonPortraitPro
     window.addEventListener("resize", handleResize);
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (window.innerWidth < 1024) return;
       // Max movement ~12px each way
       const x = (e.clientX / window.innerWidth - 0.5) * 24;
       const y = (e.clientY / window.innerHeight - 0.5) * 24;
@@ -47,7 +46,9 @@ export default function HexagonPortrait({ isVisible = true }: HexagonPortraitPro
       mouseY.set(y);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    if (window.innerWidth >= 1024) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    }
     return () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
@@ -57,17 +58,18 @@ export default function HexagonPortrait({ isVisible = true }: HexagonPortraitPro
   return (
     <div className="relative w-full max-w-[220px] sm:max-w-[260px] md:max-w-[300px] lg:max-w-[350px] xl:max-w-[420px] aspect-square flex items-center justify-center -translate-y-8 lg:-translate-y-16 xl:-translate-y-24 group z-20">
       
-      {/* Ambient Glow / Halo (Depth & Lighting) */}
+      {/* Ambient Glow / Halo (pre-feathered radial gradient, no blur filter) */}
       <motion.div
-        className="absolute inset-0 rounded-full blur-[80px] mix-blend-screen pointer-events-none breathing-glow"
+        className="absolute -inset-6 rounded-full pointer-events-none breathing-glow"
         style={{
-          background: "radial-gradient(circle, rgba(34,211,238,0.4) 0%, rgba(8,145,178,0.15) 40%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(34,211,238,0.26) 0%, rgba(8,145,178,0.10) 40%, transparent 72%)",
           x: isDesktop ? glowX : 0,
           y: isDesktop ? glowY : 0,
+          willChange: "transform, opacity",
         }}
-        initial={{ opacity: 0, scale: 0 }}
-        animate={isVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0 }}
-        transition={{ duration: 2, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={isVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
+        transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
       />
 
       {/* Orbiting Particles */}
@@ -114,36 +116,30 @@ export default function HexagonPortrait({ isVisible = true }: HexagonPortraitPro
           x: isDesktop ? springX : 0,
           y: isDesktop ? springY : 0,
           transformPerspective: 1200,
+          willChange: "transform, opacity",
         }}
         initial={{ 
           opacity: 0, 
-          scale: 0.4, 
-          rotateY: 120, 
-          rotateX: 30, 
-          z: -800,
-          filter: "blur(20px) saturate(0) brightness(2)" 
+          scale: 0.55, 
+          rotateY: 75, 
+          rotateX: 20, 
         }}
         animate={isVisible ? { 
           opacity: 1, 
           scale: 1, 
           rotateY: 0, 
           rotateX: 0, 
-          z: 0,
-          filter: "blur(0px) saturate(1) brightness(1)" 
         } : { 
           opacity: 0, 
-          scale: 0.4, 
-          rotateY: 120, 
-          rotateX: 30, 
-          z: -800,
-          filter: "blur(20px) saturate(0) brightness(2)" 
+          scale: 0.55, 
+          rotateY: 75, 
+          rotateX: 20, 
         }}
         whileHover={{ scale: 1.03, transition: { type: "spring", stiffness: 300, damping: 15 } }}
         whileTap={{ 
           scale: 0.97, 
           rotateX: 8, 
           rotateY: -4, 
-          filter: "brightness(1.1) saturate(1.1)", 
           transition: { type: "spring", stiffness: 600, damping: 20 } 
         }}
         transition={{ 

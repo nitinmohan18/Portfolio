@@ -1,51 +1,73 @@
 "use client";
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from "react";
 
-// Helper to generate random box shadows, scaled for 5000x4000 area to prevent looping gaps
-const generateBoxShadows = (n: number) => {
-  let value = `${Math.floor(Math.random() * 5000)}px ${Math.floor(Math.random() * 4000)}px #FFF`;
-  for (let i = 2; i <= n; i++) {
-    value += `, ${Math.floor(Math.random() * 5000)}px ${Math.floor(Math.random() * 4000)}px #FFF`;
+// Deterministic/fast star shadow generator sized to the viewport
+const generateBoxShadows = (n: number, maxW: number, maxH: number) => {
+  const parts = new Array<string>(n);
+  for (let i = 0; i < n; i++) {
+    parts[i] = `${Math.floor(Math.random() * maxW)}px ${Math.floor(Math.random() * maxH)}px #FFF`;
   }
-  return value;
+  return parts.join(", ");
 };
 
 export default function ParallaxStarsBackground() {
-  const [mounted, setMounted] = useState(false);
+  const [viewport, setViewport] = useState<{ mounted: boolean; isMobile: boolean }>({
+    mounted: false,
+    isMobile: false,
+  });
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
+    setViewport({
+      mounted: true,
+      isMobile: window.innerWidth < 768,
+    });
   }, []);
 
-  const speed = 1;
+  const areaW = viewport.isMobile ? 900 : 2800;
+  const areaH = viewport.isMobile ? 2000 : 2800;
 
-  // Scaled up counts for 5000x4000 area (5x the original 2000x2000 area)
-  const shadowsSmall = useMemo(() => generateBoxShadows(3500), []);
-  const shadowsMedium = useMemo(() => generateBoxShadows(1000), []);
-  const shadowsBig = useMemo(() => generateBoxShadows(500), []);
+  const { shadowsSmall, shadowsMedium, shadowsBig } = useMemo(() => {
+    if (!viewport.mounted) {
+      return { shadowsSmall: "", shadowsMedium: "", shadowsBig: "" };
+    }
+    const smallCount = viewport.isMobile ? 260 : 850;
+    const mediumCount = viewport.isMobile ? 80 : 260;
+    const bigCount = viewport.isMobile ? 35 : 110;
+    return {
+      shadowsSmall: generateBoxShadows(smallCount, areaW, areaH),
+      shadowsMedium: generateBoxShadows(mediumCount, areaW, areaH),
+      shadowsBig: generateBoxShadows(bigCount, areaW, areaH),
+    };
+  }, [viewport.mounted, viewport.isMobile, areaW, areaH]);
 
-  if (!mounted) {
+  if (!viewport.mounted) {
     return (
-      <div className="fixed top-0 left-0 w-[100vw] h-[100vh] -z-10 overflow-hidden bg-[#090A0F] pointer-events-none">
-        <div 
+      <div
+        className="fixed top-0 left-0 w-full h-full -z-10 overflow-hidden bg-[#090A0F] pointer-events-none"
+        style={{ contain: "strict" }}
+      >
+        <div
           className="absolute inset-0 z-0"
-          style={{ background: 'radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%)' }}
+          style={{ background: "radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%)" }}
         />
       </div>
     );
   }
 
   return (
-    <div className="fixed top-0 left-0 w-[100vw] h-[100vh] -z-10 overflow-hidden bg-[#090A0F] pointer-events-none">
+    <div
+      className="fixed top-0 left-0 w-full h-full -z-10 overflow-hidden bg-[#090A0F] pointer-events-none"
+      style={{ contain: "strict" }}
+    >
       <style>{`
         .bg-radial-space {
           background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
         }
-        @keyframes animStar {
-          from { transform: translateY(0px); }
-          to { transform: translateY(-4000px); }
+        @keyframes animStarLayer {
+          from { transform: translate3d(0, 0, 0); }
+          to { transform: translate3d(0, -${areaH}px, 0); }
         }
       `}</style>
 
@@ -53,44 +75,47 @@ export default function ParallaxStarsBackground() {
       <div className="absolute inset-0 bg-radial-space z-0" />
 
       {/* Stars Layer 1 (Small) */}
-      <div 
-        className="absolute left-0 top-0 w-[1px] h-[1px] bg-transparent z-10 animate-[animStar_50s_linear_infinite]"
-        style={{ 
+      <div
+        className="absolute left-0 top-0 w-[1px] h-[1px] bg-transparent z-10"
+        style={{
           boxShadow: shadowsSmall,
-          animationDuration: `${50 / speed}s`
+          willChange: "transform",
+          animation: "animStarLayer 50s linear infinite",
         }}
       >
-        <div 
-          className="absolute top-[4000px] w-[1px] h-[1px] bg-transparent"
-          style={{ boxShadow: shadowsSmall }}
+        <div
+          className="absolute w-[1px] h-[1px] bg-transparent"
+          style={{ top: `${areaH}px`, boxShadow: shadowsSmall }}
         />
       </div>
 
       {/* Stars Layer 2 (Medium) */}
-      <div 
-        className="absolute left-0 top-0 w-[2px] h-[2px] bg-transparent z-10 animate-[animStar_100s_linear_infinite]"
-        style={{ 
+      <div
+        className="absolute left-0 top-0 w-[2px] h-[2px] bg-transparent z-10"
+        style={{
           boxShadow: shadowsMedium,
-          animationDuration: `${100 / speed}s`
+          willChange: "transform",
+          animation: "animStarLayer 100s linear infinite",
         }}
       >
-        <div 
-          className="absolute top-[4000px] w-[2px] h-[2px] bg-transparent"
-          style={{ boxShadow: shadowsMedium }}
+        <div
+          className="absolute w-[2px] h-[2px] bg-transparent"
+          style={{ top: `${areaH}px`, boxShadow: shadowsMedium }}
         />
       </div>
 
       {/* Stars Layer 3 (Big) */}
-      <div 
-        className="absolute left-0 top-0 w-[3px] h-[3px] bg-transparent z-10 animate-[animStar_150s_linear_infinite]"
-        style={{ 
+      <div
+        className="absolute left-0 top-0 w-[3px] h-[3px] bg-transparent z-10"
+        style={{
           boxShadow: shadowsBig,
-          animationDuration: `${150 / speed}s`
+          willChange: "transform",
+          animation: "animStarLayer 150s linear infinite",
         }}
       >
-        <div 
-          className="absolute top-[4000px] w-[3px] h-[3px] bg-transparent"
-          style={{ boxShadow: shadowsBig }}
+        <div
+          className="absolute w-[3px] h-[3px] bg-transparent"
+          style={{ top: `${areaH}px`, boxShadow: shadowsBig }}
         />
       </div>
     </div>
