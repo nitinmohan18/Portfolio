@@ -199,19 +199,13 @@ textarea,
   text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
 }
 
-/* ─── Gradient Text ─── */
+/* ─── Accent Text ─── */
 .gradient-text {
-  background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #38bdf8;
 }
 
 .gradient-text-warm {
-  background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #e2e8f0;
 }
 
 /* ─── Premium UI ─── */

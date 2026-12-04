@@ -162,7 +162,7 @@ export default function PagePreloader({ onComplete }: PagePreloaderProps) {
             transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
             style={{
               fontFamily: "var(--font-outfit)", fontWeight: 800, fontSize: 36,
-              background: "linear-gradient(120deg, rgba(147,197,253,0.8) 0%, #ffffff 45%, #ffffff 55%, rgba(167,139,250,0.8) 100%)",
+              background: "linear-gradient(120deg, rgba(148,163,184,0.85) 0%, #ffffff 45%, #ffffff 55%, rgba(56,189,248,0.85) 100%)",
               backgroundSize: "200% auto",
               WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
               letterSpacing: "0.15em",

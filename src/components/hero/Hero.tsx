@@ -65,11 +65,7 @@ export default function Hero() {
                 letter-spacing: 5px;
                 text-transform: uppercase;
                 font-family: monospace;
-                background: linear-gradient(180deg, #fff 0%, #22d3ee 50%, #0891b2 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-                filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8)) drop-shadow(0px 0px 8px rgba(34,211,238,0.5));
+                color: #94a3b8;
                 animation: scrollTextPulse 3s ease-in-out infinite;
               }
               @keyframes scrollTextPulse {

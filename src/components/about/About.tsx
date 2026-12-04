@@ -186,9 +186,9 @@ export default function About() {
         animate={animateState === "visible" ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: 0.45, ease: easeSmooth }}
       >
-        <span className="h-[2px] w-12 md:w-24 bg-gradient-to-r from-transparent to-blue-500 opacity-80" />
+        <span className="h-[2px] w-12 md:w-24 bg-gradient-to-r from-transparent to-sky-400/70 opacity-80" />
         <h2 
-          className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500"
+          className="text-sky-400"
           style={{ 
             fontSize: "24px",
             letterSpacing: "10px",
@@ -202,7 +202,7 @@ export default function About() {
         >
           ABOUT ME
         </h2>
-        <span className="h-[2px] w-12 md:w-24 bg-gradient-to-l from-transparent to-blue-500 opacity-80" />
+        <span className="h-[2px] w-12 md:w-24 bg-gradient-to-l from-transparent to-sky-400/70 opacity-80" />
       </motion.div>
 
       <div className="grid lg:grid-cols-[1.2fr_1fr] gap-12 lg:gap-16 items-center w-full mt-8 max-sm:!mt-[16px]">

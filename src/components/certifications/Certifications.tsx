@@ -450,18 +450,18 @@ export default function Certifications() {
             className="flex items-center gap-4 mb-8 max-sm:!mb-[24px] relative -translate-y-10"
           >
             <motion.div
-              className="h-[1px] w-14 bg-gradient-to-r from-transparent via-indigo-400/40 to-indigo-500/60"
+              className="h-[1px] w-14 bg-gradient-to-r from-transparent to-sky-400/60"
               initial={{ scaleX: 0, originX: 0 }}
               animate={isInView ? { scaleX: 1 } : { scaleX: 0 }}
               transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
             />
             <span
-              className="font-mono text-[14px] font-bold uppercase tracking-[0.35em] text-indigo-400"
+              className="font-mono text-[14px] font-bold uppercase tracking-[0.35em] text-sky-400"
             >
               CERTIFICATIONS
             </span>
             <motion.div
-              className="h-[1px] w-14 bg-gradient-to-l from-transparent via-indigo-400/40 to-indigo-500/60"
+              className="h-[1px] w-14 bg-gradient-to-l from-transparent to-sky-400/60"
               initial={{ scaleX: 0, originX: 1 }}
               animate={isInView ? { scaleX: 1 } : { scaleX: 0 }}
               transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
@@ -473,7 +473,7 @@ export default function Certifications() {
             variants={fadeBlur}
             className="font-display text-[clamp(2.8rem,5.5vw,4.6rem)] max-sm:text-[2rem] font-bold leading-[1.08] text-white max-sm:!mb-[8px] mb-5 tracking-tight relative -translate-y-10 max-sm:left-0 -left-[9.6px] sm:pt-[24px]"
           >
-            Pursuit of <span className="font-serif italic font-medium bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">Excellence</span>
+            Pursuit of <span className="font-serif italic font-medium text-sky-400">Excellence</span>
           </motion.h2>
 
           {/* Subtext */}

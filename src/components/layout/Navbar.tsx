@@ -52,10 +52,11 @@ export default function Navbar() {
         }
         @media (hover: hover) and (pointer: fine) {
           .group:hover .nm-logo {
-            background: linear-gradient(135deg, #22d3ee 0%, #6366f1 60%, #a855f7 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            background: none;
+            -webkit-background-clip: initial;
+            -webkit-text-fill-color: #38bdf8;
+            background-clip: initial;
+            color: #38bdf8;
           }
           .nav-link-hover:hover {
             color: #CBD5E1;

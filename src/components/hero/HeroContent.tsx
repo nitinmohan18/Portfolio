@@ -78,10 +78,7 @@ export default function HeroContent({ isVisible = true }: HeroContentProps) {
           letter-spacing: 6px;
           text-transform: uppercase;
           font-family: monospace;
-          background: linear-gradient(90deg, #fff 0%, #22d3ee 50%, #818cf8 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
+          color: #38bdf8;
         }
         .hey-diamond {
           font-size: 12px;

@@ -24,11 +24,11 @@ export default function Skills() {
             transition={{ duration: 0.4, ease: easeSmooth }}
             className="flex items-center gap-3 mb-4 sm:mb-6"
           >
-            <span className="h-[2px] w-8 sm:w-12 bg-gradient-to-r from-transparent to-blue-500" />
-            <span className="text-xs sm:text-sm md:text-base font-bold tracking-[0.24em] sm:tracking-[0.3em] uppercase text-blue-400">
+            <span className="h-[2px] w-8 sm:w-12 bg-gradient-to-r from-transparent to-sky-400/70" />
+            <span className="text-xs sm:text-sm md:text-base font-bold tracking-[0.24em] sm:tracking-[0.3em] uppercase text-sky-400">
               Skills Architecture
             </span>
-            <span className="h-[2px] w-8 sm:w-12 bg-gradient-to-l from-transparent to-blue-500" />
+            <span className="h-[2px] w-8 sm:w-12 bg-gradient-to-l from-transparent to-sky-400/70" />
           </motion.div>
 
           <motion.h2
@@ -37,7 +37,7 @@ export default function Skills() {
             transition={{ duration: 0.45, delay: 0.08, ease: easeSmooth }}
             className="font-display text-[28px] sm:text-4xl md:text-5xl lg:text-[4.5rem] font-extrabold leading-[1.1] tracking-tight text-white mb-3 sm:mb-6"
           >
-            Technologies Powering My <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600">Projects</span>
+            Technologies Powering My <span className="text-sky-400">Projects</span>
           </motion.h2>
 
           <motion.p

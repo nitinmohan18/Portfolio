@@ -442,7 +442,7 @@ export default function Contact() {
                     initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                     animate={isInView ? { opacity: 1, y: 0 } : undefined}
                     transition={{ duration: 0.42, delay: 0.12, ease: easeSmooth }}
-                    className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent pb-1 inline-block"
+                    className="text-sky-400 pb-1 inline-block"
                   >
                     great together.
                   </motion.span>
