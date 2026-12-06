@@ -37,6 +37,9 @@ export function getProjectBackground(repoName: string): string {
   if (name.includes("hyperlearning")) {
     return "/images/projects/rgpv-logo.png";
   }
+  if (name.includes("text-summarizer") || name.includes("summarizer")) {
+    return "/images/projects/text-summarizer-bg.jpg";
+  }
   return "/images/projects/default-bg.jpg";
 }
 

@@ -76,6 +76,28 @@ const MUSIC_PLAYER_REPO: GithubRepo = {
   fork: false,
 };
 
+const TEXT_SUMMARIZER_REPO: GithubRepo = {
+  id: 1485444528,
+  name: "text-summarizer",
+  full_name: "nitinmohan18/text-summarizer",
+  html_url: "https://github.com/nitinmohan18/text-summarizer",
+  description: "AI-powered text summarization system combining a custom LSTM seq2seq model, CNN/DailyMail-trained sentence ranker, and a live web interface.",
+  homepage: "https://text-summarizer-website-pearl.vercel.app",
+  stargazers_count: 1,
+  forks_count: 0,
+  language: "Python",
+  topics: ["nlp", "lstm", "deep-learning", "text-summarization", "python"],
+  updated_at: new Date().toISOString(),
+  created_at: new Date().toISOString(),
+  pushed_at: new Date().toISOString(),
+  owner: {
+    login: "nitinmohan18",
+    avatar_url: "https://github.com/nitinmohan18.png",
+    html_url: "https://github.com/nitinmohan18",
+  },
+  fork: false,
+};
+
 const FALLBACK_REPOS: GithubRepo[] = [
   {
     id: 11111,
@@ -143,6 +165,7 @@ const FALLBACK_REPOS: GithubRepo[] = [
   },
   HACKATHON_REPO,
   MUSIC_PLAYER_REPO,
+  TEXT_SUMMARIZER_REPO,
 ];
 
 export async function getGithubUser(): Promise<GithubUser | null> {
@@ -181,6 +204,9 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
     }
     if (!repos.some(r => r.name.toLowerCase() === "music-player")) {
       repos.push(MUSIC_PLAYER_REPO);
+    }
+    if (!repos.some(r => r.name.toLowerCase() === "text-summarizer")) {
+      repos.push(TEXT_SUMMARIZER_REPO);
     }
     
     // Apply overrides for specific projects
@@ -226,6 +252,18 @@ export async function getGithubRepos(): Promise<GithubRepo[]> {
           ...repo,
           description: repo.description || MUSIC_PLAYER_REPO.description,
           topics: repo.topics?.length ? repo.topics : MUSIC_PLAYER_REPO.topics,
+        };
+      }
+      if (repo.name.toLowerCase() === "text-summarizer") {
+        return {
+          ...repo,
+          description:
+            repo.description && repo.description !== "AI-powered text summarization project"
+              ? repo.description
+              : TEXT_SUMMARIZER_REPO.description,
+          homepage: repo.homepage || TEXT_SUMMARIZER_REPO.homepage,
+          language: repo.language === "Jupyter Notebook" ? "Python" : (repo.language || "Python"),
+          topics: repo.topics?.length ? repo.topics : TEXT_SUMMARIZER_REPO.topics,
         };
       }
       return repo;
